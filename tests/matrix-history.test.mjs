@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {impactMatrixWindow, impactMatrixPageForRelease, impactReleaseMatrix, impactReleaseMatrixCsv} from '../assets/impact-view.js';
+import {IMPACT_MATRIX_LIMIT, impactMatrixWindow, impactReleaseMatrix, impactReleaseMatrixCsv} from '../assets/impact-view.js';
 import {intensityStyle,makeIntensityScale} from '../assets/value-colour.js';
 
 const releases=Array.from({length:428},(_,i)=>{
@@ -14,74 +14,41 @@ const releases=Array.from({length:428},(_,i)=>{
 });
 const model={metric:'commits',referenceLabel:'all imported contributors',releases};
 
-test('428 releases are all reachable by bounded chronological pages, no duplicates or omissions',()=>{
-  const first=impactMatrixWindow(releases);
-  assert.equal(first.mode,'all');
-  assert.equal(first.total,428);
-  assert.equal(first.pages,24);
-  assert.deepEqual(first.releases.map(r=>r.hash),releases.slice(-18).map(r=>r.hash));
-  const seen=[];
-  for(let page=0;page<first.pages;page++) {
-    const window=impactMatrixWindow(releases,{page});
-    assert.ok(window.releases.length<=18);
-    seen.push(...window.releases.map(r=>r.hash));
-  }
-  assert.equal(seen.length,428);
-  assert.equal(new Set(seen).size,428);
-  assert.deepEqual(new Set(seen),new Set(releases.map(r=>r.hash)));
-  assert.equal(impactMatrixWindow(releases,{page:999}).page,23);
-  assert.equal(impactMatrixWindow(releases,{page:-1}).page,0);
-  assert.deepEqual(impactMatrixWindow(releases,{mode:'latest'}).releases.map(r=>r.hash),first.releases.map(r=>r.hash));
-});
-
-test('direct jump finds even the earliest tag in a 428-release history',()=>{
-  for(const index of [0,1,17,18,36,223,410,427]) {
-    const page=impactMatrixPageForRelease(releases,`id-${index}`);
-    const window=impactMatrixWindow(releases,{page});
-    assert.ok(window.releases.some(r=>r.hash===`id-${index}`),`tag ${index} appears in page ${page}`);
-  }
-  assert.equal(impactMatrixPageForRelease(releases,'unreachable'),null);
-});
-
-test('year and page-size choices are display-only and never remove underlying release evidence',()=>{
-  const filtered=impactMatrixWindow(releases,{mode:'all',year:'2024',size:36,page:1});
-  assert.equal(filtered.total,72);
-  assert.equal(filtered.pages,2);
-  assert.equal(filtered.releases.length,36);
-  assert.ok(filtered.releases.every(r=>r.date.startsWith('2024-')));
-  assert.equal(impactMatrixWindow(releases,{mode:'all',year:'1990'}).total,428,'stale year filter does not silently blank the matrix');
-  assert.equal(impactMatrixWindow(releases,{mode:'latest',year:'2024'}).total,18,'latest mode uses the complete scoped history');
-});
-
-test('release matrix exposes full-history navigation without mounting all columns',()=>{
-  const markup=impactReleaseMatrix(model,{mode:'all',selectedHash:'id-427'});
-  assert.match(markup,/Browse all 428/);
-  assert.match(markup,/Latest 18/);
-  assert.match(markup,/411–428 of 428/);
-  assert.match(markup,/page 24 of 24/);
+test('every release in the scope is shown in one continuous matrix, oldest to newest',()=>{
+  const window=impactMatrixWindow(releases);
+  assert.equal(window.total,428);
+  assert.equal(window.capped,false);
+  assert.deepEqual(window.releases.map(r=>r.hash),releases.map(r=>r.hash));
+  const markup=impactReleaseMatrix(model,{selectedHash:'id-427'});
+  assert.equal((markup.match(/data-matrix-release="/g)||[]).length,428);
+  assert.match(markup,/All 428 releases in these dates · v2020\.0 to v2025\.427/);
   assert.match(markup,/Jump to a tagged release/);
   assert.match(markup,/Export all 428/);
   assert.match(markup,/data-matrix-release="id-427" class="is-selected"/);
-  assert.equal((markup.match(/data-matrix-release="/g)||[]).length,18);
-  assert.match(markup,/v2025.427/);
-  assert.doesNotMatch(markup,/<th data-matrix-release="id-15"/);
-  const oldest=impactReleaseMatrix(model,{mode:'all',page:23});
-  assert.match(oldest,/1–14 of 428/);
-  assert.equal((oldest.match(/data-matrix-release="/g)||[]).length,14);
-  assert.match(oldest,/v2020.0/);
+  assert.doesNotMatch(markup,/impact-matrix-page|Older|Newer|RELEASES PER PAGE|RELEASE YEAR/);
 });
 
-test('the exact same numerical value keeps its colour across distant matrix pages',()=>{
-  const older=impactReleaseMatrix(model,{mode:'all',page:23});
-  const recent=impactReleaseMatrix(model,{mode:'latest'});
+test('only a very large scope is cut, to its newest releases, and says so',()=>{
+  const many=Array.from({length:IMPACT_MATRIX_LIMIT+50},(_,i)=>({...releases[i%428],hash:`big-${i}`,tag:`t${i}`}));
+  const window=impactMatrixWindow(many);
+  assert.equal(window.capped,true);
+  assert.equal(window.shown,IMPACT_MATRIX_LIMIT);
+  assert.equal(window.releases[0].hash,'big-50');
+  assert.equal(window.releases.at(-1).hash,`big-${IMPACT_MATRIX_LIMIT+49}`);
+  const markup=impactReleaseMatrix({...model,releases:many});
+  const n=x=>x.toLocaleString('en-GB');
+  assert.ok(markup.includes(`Newest ${n(IMPACT_MATRIX_LIMIT)} of ${n(IMPACT_MATRIX_LIMIT+50)} releases in these dates`));
+  assert.ok(markup.includes(`Export all ${n(IMPACT_MATRIX_LIMIT+50)}`));
+});
+
+test('the exact same numerical value keeps one colour across the whole history',()=>{
+  const markup=impactReleaseMatrix(model,{});
   const scale=makeIntensityScale(releases.flatMap(r=>r.cells.map(c=>c.value)));
-  const sameColour=intensityStyle(2,scale);
-  assert.ok(older.includes(`style="${sameColour}"`));
-  assert.ok(recent.includes(`style="${sameColour}"`));
-  assert.match(recent,/one scale for the entire scoped release history/);
+  assert.ok(markup.includes(`style="${intensityStyle(2,scale)}"`));
+  assert.match(markup,/one scale for the entire scoped release history/);
 });
 
-test('CSV contains all release-contributor pairs even when browsing a limited page',()=>{
+test('CSV contains all release-contributor pairs',()=>{
   const csv=impactReleaseMatrixCsv(model);
   assert.equal(csv.trimEnd().split('\r\n').length,1+428*3);
   assert.match(csv,/"v2020\.0"/);
@@ -95,15 +62,12 @@ test('CSV contains all release-contributor pairs even when browsing a limited pa
   assert.match(undefinedShare,/"","0","","5"/);
 });
 
-test('full-history controls only rerender the matrix and persist through exported sessions',async()=>{
+test('the matrix opens on the newest releases and jumps scroll a release into view',async()=>{
   const app=await readFile(new URL('../assets/app.js',import.meta.url),'utf8');
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
-  assert.match(app,/function refreshImpactMatrix/);
-  assert.match(app,/region\.innerHTML=impactReleaseMatrix/);
-  assert.match(app,/'impact-matrix-page':/);
   assert.match(app,/case 'impact-matrix-release-select':if\(t\.value\)matrixJump/);
-  assert.match(app,/impactMatrixMode:state\.impactMatrixMode/);
-  assert.match(app,/state\.impactMatrixMode=s\.impactMatrixMode/);
+  assert.match(app,/scroll\.scrollLeft=scroll\.scrollWidth/);
+  assert.doesNotMatch(app,/impactMatrixPage|impactMatrixYear|impactMatrixSize|impactMatrixMode/);
   const version=html.match(/assets\/app\.js\?v=([^"\s]+)/)?.[1];
   assert.match(version,/^[a-z][\w-]+-20\d{6}-\d+$/);
 });

@@ -1,7 +1,7 @@
 /** Presentational HTML helpers for the tag-first impact explorer. */
-import { IMPACT_METRICS } from './impact.js?v=personas-20261127-22';
-import { impactTimelineWindow, impactTimelineExtent, impactTimelineDates, impactReleasePosition, workInFlight } from './impact-window.js?v=personas-20261127-22';
-import { makeIntensityScale, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261127-22';
+import { IMPACT_METRICS } from './impact.js?v=personas-20261128-23';
+import { impactTimelineWindow, impactTimelineExtent, impactTimelineDates, impactReleasePosition, workInFlight } from './impact-window.js?v=personas-20261128-23';
+import { makeIntensityScale, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261128-23';
 
 const e = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const n = new Intl.NumberFormat('en-GB', {maximumFractionDigits:1});
@@ -323,29 +323,16 @@ export function impactReleaseDetail(release, referenceLabel, metric) {
     <details class="impact-evidence"><summary>Inspect commit evidence <span>${amount(release.selected.length)} matching commits</span></summary>${impactCommits(release.selected)}</details>`;
 }
 
-/** Only render a bounded slice of the release matrix, while retaining all releases
- *  for navigation, colouring and export. Pages are numbered newest first. */
-export const IMPACT_MATRIX_PAGE_SIZES = Object.freeze([18, 36, 54]);
-export function impactMatrixWindow(all, options={}) {
-  const mode=options.mode==='latest'?'latest':'all';
-  const size=mode==='latest'?18:(IMPACT_MATRIX_PAGE_SIZES.includes(Number(options.size))?Number(options.size):18);
-  const requestedYear=typeof options.year==='string'?options.year:'all';
-  const year=mode==='latest'||!all.some(r=>r.date?.startsWith(`${requestedYear}-`))?'all':requestedYear;
-  const available=mode==='latest' ? all.slice(-18) : all.filter(r=>year==='all'||r.date?.startsWith(`${year}-`));
-  const pages=Math.max(1,Math.ceil(available.length/size));
-  const requested=Number(options.page);
-  const page=mode==='latest'?0:(Number.isInteger(requested)?Math.max(0,Math.min(requested,pages-1)):0);
-  const end=Math.max(0,available.length-page*size);
-  const start=Math.max(0,end-size);
-  return {mode,year,size,page,pages,total:available.length,fullCount:all.length,
-    start,end,releases:available.slice(start,end)};
-}
-
-export function impactMatrixPageForRelease(releases,hash,size=18) {
-  const index=releases.findIndex(r=>r.hash===hash);
-  if(index<0)return null;
-  const perPage=IMPACT_MATRIX_PAGE_SIZES.includes(size)?size:18;
-  return Math.floor((releases.length-1-index)/perPage);
+/**
+ * The release matrix shows every release in the scope's dates in one
+ * sideways-scrolling table, so a run of leads or a gap in someone's
+ * participation reads as one continuous row. Only a very large scope is cut
+ * to its newest IMPACT_MATRIX_LIMIT releases, with the rest a scope change away.
+ */
+export const IMPACT_MATRIX_LIMIT = 1000;
+export function impactMatrixWindow(all) {
+  const releases=all.length>IMPACT_MATRIX_LIMIT?all.slice(-IMPACT_MATRIX_LIMIT):all;
+  return {total:all.length,shown:releases.length,capped:releases.length<all.length,releases};
 }
 
 const matrixCsvField = value => {
@@ -381,39 +368,20 @@ export function impactReleaseMatrix(model, options={}) {
   // The SAME scale is used on every page. Recomputing from visible cells would
   // imply that equal values mean different things after a page change.
   const scale=makeIntensityScale(all.flatMap(r=>r.cells.map(c=>c?.value)));
-  const years=[...new Set(all.map(r=>r.date?.slice(0,4)).filter(Boolean))].sort().reverse();
   const first=releases[0],last=releases.at(-1);
-  const pageLabel=window.total?`${window.start+1}–${window.end} of ${window.total}`:'No releases';
   const selection=options.selectedHash;
+  const span=first&&last?(first===last?` · ${e(first.tag)}`:` · ${e(first.tag)} to ${e(last.tag)}`):'';
   return `<p class="impact-muted">Each cell is ${e(labels.toLowerCase())} by a selected contributor, within a tagged release and the global authored-date/commit-policy scope. The reference for shares is <strong>${e(model.referenceLabel)}</strong>. Distinct paths/areas can overlap across people.</p>
     <div class="impact-matrix-nav">
-      <div class="impact-matrix-nav-top">
-        <div class="impact-timeline-presets" role="group" aria-label="Matrix release history">
-          <button type="button" class="impact-preset ${window.mode==='all'?'is-active':''}" data-action="impact-matrix-mode" data-matrix-mode="all" aria-pressed="${window.mode==='all'}">Browse all ${amount(all.length)}</button>
-          <button type="button" class="impact-preset ${window.mode==='latest'?'is-active':''}" data-action="impact-matrix-mode" data-matrix-mode="latest" aria-pressed="${window.mode==='latest'}">Latest 18</button>
-        </div>
-        <button type="button" class="impact-matrix-export" data-action="impact-export-matrix" aria-label="Export all ${all.length} scoped releases to CSV">Export all ${amount(all.length)} · CSV ↓</button>
-      </div>
-      ${window.mode==='all'?`<div class="impact-matrix-nav-fields">
-        <label>RELEASE YEAR<select class="impact-select" id="impact-matrix-year"><option value="all" ${window.year==='all'?'selected':''}>All years</option>${years.map(year=>`<option value="${e(year)}" ${window.year===year?'selected':''}>${e(year)}</option>`).join('')}</select></label>
-        <label>RELEASES PER PAGE<select class="impact-select" id="impact-matrix-size">${IMPACT_MATRIX_PAGE_SIZES.map(size=>`<option value="${size}" ${window.size===size?'selected':''}>${size}</option>`).join('')}</select></label>
-        <label>JUMP TO RELEASE<select class="impact-select" id="impact-matrix-release-select" aria-label="Jump to a tagged release in the matrix"><option value="">Choose a release…</option>${all.slice().reverse().map(r=>`<option value="${e(r.hash)}">${e(r.tag)} · ${e(r.date||'Undated')}</option>`).join('')}</select></label>
-      </div>`:''}
-      <div class="impact-matrix-page-nav" aria-live="polite">
-        <span class="impact-matrix-page-status">${window.mode==='latest'?`Showing latest ${releases.length} of ${all.length} releases`:`${pageLabel} releases · page ${window.pages-window.page} of ${window.pages}${window.year!=='all'?` · ${e(window.year)} (${all.length} total in scope)`:''}`}${first&&last?` · ${e(first.tag)} to ${e(last.tag)}`:''}</span>
-        ${window.mode==='all'?`<div class="impact-matrix-page-buttons" role="group" aria-label="Browse tagged releases">
-          <button type="button" data-action="impact-matrix-page" data-matrix-page="oldest" ${window.page>=window.pages-1?'disabled':''} aria-label="First page, oldest releases">« Oldest</button>
-          <button type="button" data-action="impact-matrix-page" data-matrix-page="older" ${window.page>=window.pages-1?'disabled':''}>‹ Older</button>
-          <button type="button" data-action="impact-matrix-page" data-matrix-page="newer" ${window.page===0?'disabled':''}>Newer ›</button>
-          <button type="button" data-action="impact-matrix-page" data-matrix-page="latest" ${window.page===0?'disabled':''} aria-label="Last page, newest releases">Latest »</button>
-        </div>`:''}
-      </div>
+      <span class="impact-matrix-status">${window.capped?`Newest ${amount(window.shown)} of ${amount(window.total)} releases in these dates · narrow the scope's dates to see older ones`:`All ${amount(window.total)} release${window.total===1?'':'s'} in these dates`}${span}</span>
+      <label class="impact-matrix-jump">JUMP TO RELEASE<select class="impact-select" id="impact-matrix-release-select" aria-label="Jump to a tagged release in the matrix"><option value="">Choose a release…</option>${releases.slice().reverse().map(r=>`<option value="${e(r.hash)}">${e(r.tag)} · ${e(r.date||'Undated')}</option>`).join('')}</select></label>
+      <button type="button" class="impact-matrix-export" data-action="impact-export-matrix" aria-label="Export all ${all.length} scoped releases to CSV">Export all ${amount(all.length)} · CSV ↓</button>
     </div>
     ${releases.length?`<div class="impact-matrix-scroll" tabindex="0" role="region" aria-label="Contributor by release matrix; scroll horizontally to compare releases"><table class="impact-matrix"><thead><tr><th>CONTRIBUTOR</th>${releases.map(r=>`<th data-matrix-release="${e(r.hash)}" class="${r.hash===selection?'is-selected':''}" ${r.hash===selection?'aria-current="true"':''}><span class="impact-matrix-version">${e(r.tag)}</span><small>${e(r.date||'—')}</small></th>`).join('')}</tr></thead><tbody>
     ${people.map((person,i)=>`<tr><th title="${e(person.name)}">${e(person.name)}</th>${releases.map(r=>{const cell=r.cells[i];const value=cell?.value;const tooltip=`${person.name} · ${r.tag}: ${humanMetric(value,model.metric)} ${labels}${cell?.drove?' · led release':''}`;return `<td class="${r.hash===selection?'is-selected':''}"><button type="button" data-action="impact-release" data-impact-hash="${e(r.hash)}" class="impact-matrix-cell ${cell?.drove?'impact-matrix-driver':''}" style="${intensityStyle(value,scale)}" title="${e(tooltip)}" aria-label="${e(tooltip)}. Open release detail">${humanMetric(value,model.metric)}${cell?.drove?'<span class="impact-matrix-driver-mark" aria-hidden="true">L</span>':''}</button></td>`;}).join('')}</tr>`).join('')}
-    </tbody></table></div>`:'<div class="impact-empty-mini">No releases in this year. Choose All years.</div>'}
+    </tbody></table></div>`:'<div class="impact-empty-mini">No releases in these dates.</div>'}
     <div class="impact-colour-key">${intensityLegend(scale,x=>model.metric==='share'?`${precise(x)}%`:precise(x),{missing:true})}</div>
-    <p class="impact-muted">${window.mode==='latest'?`Latest ${releases.length} of ${all.length}`:`Browsing all ${all.length} scoped releases · ${releases.length} rendered on this page`} to keep the dashboard responsive. Colour intensity uses <strong>one scale for the entire scoped release history</strong> regardless of page or year. L marks a verified/matched release lead independently of authored contribution. Unavailable shares are hatched, not zero. Matrix navigation changes only what is displayed, not the global data filters.</p>`;
+    <p class="impact-muted">Scroll sideways for older releases; the newest are on the right. Colour intensity uses <strong>one scale for the entire scoped release history</strong>. L marks a verified/matched release lead independently of authored contribution. Unavailable shares are hatched, not zero.</p>`;
 }
 
 export function impactDurability(model, selectedHash, expanded=false) {

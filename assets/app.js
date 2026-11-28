@@ -3,38 +3,38 @@ import {
   periodForPreset, releaseDates, seriesForAnalysis, moveContributorIdentities,
   valueInMode, displayModeLabel, sum, seasonalityAnalysis, seasonalMonthValue,
   parseGitHistory, getHistoryDateBounds, withWeekAggregation,
-} from './domain.js?v=personas-20261127-22';
-import { generateDemoLog } from './demo-data.js?v=personas-20261127-22';
-import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261127-22';
-import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261127-22';
-import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261127-22';
-import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261127-22';
-import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261127-22';
-import { releaseScorecard } from './release-scorecard.js?v=personas-20261127-22';
-import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261127-22';
-import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261127-22';
-import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261127-22';
-import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261127-22';
-import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261127-22';
-import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactMatrixWindow, impactMatrixPageForRelease, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261127-22';
-import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261127-22';
-import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261127-22';
-import { buildStoryAnalysis } from './stories.js?v=personas-20261127-22';
-import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261127-22';
-import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261127-22';
-import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261127-22';
-import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261127-22';
-import { downloadFilename } from './download-names.js?v=personas-20261127-22';
-import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261127-22';
-import { buildDeploymentIndex } from './deployments.js?v=personas-20261127-22';
-import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261127-22';
-import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261127-22';
-import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261127-22';
-import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261127-22';
-import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261127-22';
-import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261127-22';
-import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261127-22';
-import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261127-22';
+} from './domain.js?v=personas-20261128-23';
+import { generateDemoLog } from './demo-data.js?v=personas-20261128-23';
+import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261128-23';
+import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261128-23';
+import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261128-23';
+import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261128-23';
+import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261128-23';
+import { releaseScorecard } from './release-scorecard.js?v=personas-20261128-23';
+import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261128-23';
+import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261128-23';
+import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261128-23';
+import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261128-23';
+import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261128-23';
+import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261128-23';
+import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261128-23';
+import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261128-23';
+import { buildStoryAnalysis } from './stories.js?v=personas-20261128-23';
+import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261128-23';
+import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261128-23';
+import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261128-23';
+import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261128-23';
+import { downloadFilename } from './download-names.js?v=personas-20261128-23';
+import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261128-23';
+import { buildDeploymentIndex } from './deployments.js?v=personas-20261128-23';
+import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261128-23';
+import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261128-23';
+import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261128-23';
+import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261128-23';
+import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261128-23';
+import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261128-23';
+import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261128-23';
+import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261128-23';
 
 const COLORS = ['#13735a','#dd7853','#5379ba','#9170ac','#b88b3c','#3f9a9a','#c66887','#687e41','#c07648','#5376a0','#8c5c79','#508e65'];
 // The analysis worker owns the expensive import and release-DAG calculations.
@@ -52,7 +52,7 @@ function createAnalysisWorker() {
   if (workerFaulted || typeof Worker === 'undefined') return null;
   if (analysisWorker) return analysisWorker;
   try {
-    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261127-22', import.meta.url), {type:'module'});
+    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261128-23', import.meta.url), {type:'module'});
     analysisWorker.onmessage = ({data}) => {
       const job = workerJobs.get(data.id);
       if (!job) return;
@@ -214,7 +214,7 @@ const state = {
   metric: 'commits', mode: 'total', denominator: 'repository',
   trend: 'rolling', pulseMode: 'monthly', pulseLens:'activity', pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE, pulseGapHorizon:DEFAULT_GAP_HORIZON, pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES, pulseDailyChurn:DEFAULT_DAILY_CHURN, pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT, rhythmFocus: 'selection', rhythmDisplay: 'heatmap',
   seasonMode: 'rate', seasonYears: null, sortKey: 'name', sortDesc: false, rankingOrder: 'name',
-  impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,impactMatrixMode:'all',impactMatrixPage:0,impactMatrixYear:'all',impactMatrixSize:18,
+  impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,
   impactTimelineMode:'latest',impactTimelineFrom:null,impactTimelineTo:null,
   impactFocus:'selection', impactActorMap:{},
   viewMode:'observatory', storyPerspective:'team', storyFocus:'selection', storyTopic:'all', storyCategory:'noteworthy',
@@ -909,7 +909,7 @@ function syncScopeAfterLoad() {
   const desiredStart = dateAtDay(dayNumber(anniversary)+1);
   const initialStart = min > desiredStart ? min : desiredStart;
   Object.assign(state, { period:initialStart===min?'all':'custom',start:initialStart,end:max,includeMerges:false,includeReverts:true,
-    ...defaultMotionState(),metric:'commits',mode:'total',denominator:'repository',trend:'rolling',pulseMode:'monthly',pulseLens:'activity',pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE,pulseGapHorizon:DEFAULT_GAP_HORIZON,pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES,pulseDailyChurn:DEFAULT_DAILY_CHURN,pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT,rhythmFocus:'selection',rhythmDisplay:'heatmap',seasonMode:'rate',seasonYears:null,sortKey:'name',sortDesc:false,rankingOrder:'name',search:'',impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,impactMatrixMode:'all',impactMatrixPage:0,impactMatrixYear:'all',impactMatrixSize:18,
+    ...defaultMotionState(),metric:'commits',mode:'total',denominator:'repository',trend:'rolling',pulseMode:'monthly',pulseLens:'activity',pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE,pulseGapHorizon:DEFAULT_GAP_HORIZON,pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES,pulseDailyChurn:DEFAULT_DAILY_CHURN,pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT,rhythmFocus:'selection',rhythmDisplay:'heatmap',seasonMode:'rate',seasonYears:null,sortKey:'name',sortDesc:false,rankingOrder:'name',search:'',impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,
     impactTimelineMode:'latest',impactTimelineFrom:null,impactTimelineTo:null,impactFocus:'selection',impactActorMap:{},
     viewMode:'observatory',storyPerspective:'team',storyFocus:'selection',storyTopic:'all',storyCategory:'noteworthy',storyShowAll:false,
     storyFindingId:null,storyMonth:null,storyPairA:null,storyPairB:null,storyTrail:[],storyDismissed:new Set() });
@@ -962,10 +962,6 @@ function syncScopeAfterLoad() {
         .map(([login,email])=>[login.toLowerCase(),email.toLowerCase()]));
     }
     state.impactShowAll=!!s.impactShowAll;
-    if(['all','latest'].includes(s.impactMatrixMode)) state.impactMatrixMode=s.impactMatrixMode;
-    if(Number.isInteger(s.impactMatrixPage) && s.impactMatrixPage>=0) state.impactMatrixPage=Math.min(100000,s.impactMatrixPage);
-    if(s.impactMatrixYear==='all' || (typeof s.impactMatrixYear==='string' && /^\d{4}$/.test(s.impactMatrixYear)))state.impactMatrixYear=s.impactMatrixYear;
-    if([18,36,54].includes(s.impactMatrixSize))state.impactMatrixSize=s.impactMatrixSize;
     if (['all','latest','custom'].includes(s.impactTimelineMode))state.impactTimelineMode=s.impactTimelineMode;
     if (typeof s.impactTimelineFrom==='string' && /^\d{4}-\d\d-\d\d$/.test(s.impactTimelineFrom))state.impactTimelineFrom=s.impactTimelineFrom;
     if (typeof s.impactTimelineTo==='string' && /^\d{4}-\d\d-\d\d$/.test(s.impactTimelineTo))state.impactTimelineTo=s.impactTimelineTo;
@@ -1059,7 +1055,7 @@ function changeDate() {
 function resetFilters() {
   scopeFollowsLatest=true;
   Object.assign(state,{ period:'all',start:sourceDateBounds().min,end:sourceDateBounds().max,
-    ...defaultMotionState(),includeMerges:false,includeReverts:true,metric:'commits',mode:'total',denominator:'repository',trend:'rolling',pulseMode:'monthly',pulseLens:'activity',pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE,pulseGapHorizon:DEFAULT_GAP_HORIZON,pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES,pulseDailyChurn:DEFAULT_DAILY_CHURN,pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT,rhythmFocus:'selection',rhythmDisplay:'heatmap',seasonMode:'rate',seasonYears:null,sortKey:'name',sortDesc:false,rankingOrder:'name',search:'',impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,impactMatrixMode:'all',impactMatrixPage:0,impactMatrixYear:'all',impactMatrixSize:18,
+    ...defaultMotionState(),includeMerges:false,includeReverts:true,metric:'commits',mode:'total',denominator:'repository',trend:'rolling',pulseMode:'monthly',pulseLens:'activity',pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE,pulseGapHorizon:DEFAULT_GAP_HORIZON,pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES,pulseDailyChurn:DEFAULT_DAILY_CHURN,pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT,rhythmFocus:'selection',rhythmDisplay:'heatmap',seasonMode:'rate',seasonYears:null,sortKey:'name',sortDesc:false,rankingOrder:'name',search:'',impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,
     impactTimelineMode:'latest',impactTimelineFrom:null,impactTimelineTo:null,impactFocus:'selection',impactActorMap:{} });
   state.selectedIds=new Set(mergeGroups.map((_,i)=>String(i)));
   $('contributor-search').value='';
@@ -2589,44 +2585,23 @@ function selectImpactReleaseWithinWindow() {
   if(candidates.length && !candidates.some(r=>r.hash===state.impactReleaseHash))state.impactReleaseHash=candidates.at(-1).hash;
 }
 function matrixOptions() {
-  return {mode:state.impactMatrixMode,page:state.impactMatrixPage,year:state.impactMatrixYear,
-    size:state.impactMatrixSize,selectedHash:state.impactReleaseHash};
+  return {selectedHash:state.impactReleaseHash};
 }
+/** Bring the selected release's column into view, or the newest releases when none is shown. */
 function revealMatrixSelection() {
   const scroll=$('impact-matrix-section')?.querySelector('.impact-matrix-scroll');
   const column=[...(scroll?.querySelectorAll('[data-matrix-release]')||[])].find(th=>th.dataset.matrixRelease===state.impactReleaseHash);
+  if(scroll && !column) scroll.scrollLeft=scroll.scrollWidth;
   if(scroll && column) {
     const outer=scroll.getBoundingClientRect(), inner=column.getBoundingClientRect();
     if(inner.left<outer.left+20 || inner.right>outer.right-20)
       scroll.scrollLeft+=((inner.left+inner.right)-(outer.left+outer.right))/2;
   }
 }
-function refreshImpactMatrix({reveal=false,focus=null}={}) {
-  const region=$('impact-matrix-section');
-  if(!region || !impactModel)return renderImpact(analysis);
-  region.innerHTML=impactReleaseMatrix(impactModel,matrixOptions());
-  if(reveal || focus)requestAnimationFrame(()=>{
-    if(reveal)revealMatrixSelection();
-    if(focus) {
-      let target;
-      if(focus.kind==='page') {
-        target=[...region.querySelectorAll('[data-action="impact-matrix-page"]')].find(btn=>btn.dataset.matrixPage===focus.value&&!btn.disabled);
-        target ||= region.querySelector('[data-action="impact-matrix-page"]:not([disabled])');
-      } else if(focus.kind==='mode') {
-        target=[...region.querySelectorAll('[data-action="impact-matrix-mode"]')].find(btn=>btn.dataset.matrixMode===focus.value);
-      } else target=region.querySelector(focus.kind==='year'?'#impact-matrix-year':'#impact-matrix-size');
-      target?.focus({preventScroll:true});
-    }
-  });
-}
 function matrixJump(hash) {
   const index=impactModel?.releases.findIndex(r=>r.hash===hash)??-1;
   if(index<0)return;
   state.impactReleaseHash=hash;
-  state.impactMatrixMode='all';
-  // An explicit tag jump takes precedence over an earlier year restriction.
-  state.impactMatrixYear='all';
-  state.impactMatrixPage=impactMatrixPageForRelease(impactModel.releases,hash,state.impactMatrixSize);
   setTimelinePreference(impactTimelineReveal(impactModel,timelinePreference(),hash));
   renderImpact(analysis);
   requestAnimationFrame(revealMatrixSelection);
@@ -2665,7 +2640,10 @@ function renderImpact(view) {
   setText('impact-tab-title',titles[state.impactTab]);
 
   if(state.impactTab==='timeline') $('impact-content').innerHTML=impactReleaseDetail(selected,model.referenceLabel,state.impactMetric);
-  else if(state.impactTab==='matrix') $('impact-content').innerHTML=impactIndividualProfiles(model,state.impactFocus)+`<div id="impact-matrix-section">${impactReleaseMatrix(model,matrixOptions())}</div>`;
+  else if(state.impactTab==='matrix') {
+    $('impact-content').innerHTML=impactIndividualProfiles(model,state.impactFocus)+`<div id="impact-matrix-section">${impactReleaseMatrix(model,matrixOptions())}</div>`;
+    requestAnimationFrame(revealMatrixSelection);
+  }
   else $('impact-content').innerHTML=impactDurability(model,state.impactReleaseHash,state.impactShowAll);
   if($('impact-metric-select'))$('impact-metric-select').value=state.impactMetric;
 }
@@ -2956,8 +2934,6 @@ function sessionPayload() {
       rhythmFocusEmail:emailForId(state.rhythmFocus),
       impactTab:state.impactTab,impactMetric:state.impactMetric,
       impactReleaseHash:state.impactReleaseHash,impactShowAll:state.impactShowAll,
-      impactMatrixMode:state.impactMatrixMode,impactMatrixPage:state.impactMatrixPage,
-      impactMatrixYear:state.impactMatrixYear,impactMatrixSize:state.impactMatrixSize,
       impactFocusEmail:emailForId(state.impactFocus),
       impactActorMap:state.impactActorMap,
       impactTimelineMode:state.impactTimelineMode,impactTimelineFrom:state.impactTimelineFrom,impactTimelineTo:state.impactTimelineTo,
@@ -3355,15 +3331,6 @@ const ACTIONS={
   },
   'impact-zoom':(_event,t)=>zoomTimeline(t.dataset.impactZoom==='in'?0.6:1.7),
   'impact-toggle-all':()=>{state.impactShowAll=!state.impactShowAll;renderImpact(analysis);},
-  'impact-matrix-mode':(_event,t)=>{state.impactMatrixMode=t.dataset.matrixMode==='latest'?'latest':'all';refreshImpactMatrix({focus:{kind:'mode',value:state.impactMatrixMode}});},
-  'impact-matrix-page':(_event,t)=>{
-    const w=impactMatrixWindow(impactModel.releases,matrixOptions());
-    if(t.dataset.matrixPage==='oldest')state.impactMatrixPage=w.pages-1;
-    else if(t.dataset.matrixPage==='older')state.impactMatrixPage=Math.min(w.pages-1,w.page+1);
-    else if(t.dataset.matrixPage==='newer')state.impactMatrixPage=Math.max(0,w.page-1);
-    else if(t.dataset.matrixPage==='latest')state.impactMatrixPage=0;
-    refreshImpactMatrix({focus:{kind:'page',value:t.dataset.matrixPage}});
-  },
   'impact-export-matrix':exportImpactMatrix,
   'impact-profile-focus':(_event,t)=>{state.impactFocus=t.dataset.impactFocus;renderImpact(analysis);},
   'rhythm-focus':(_e,t)=>{state.rhythmFocus=t.dataset.rhythmFocus;rhythmHover=null;rhythmPinned=null;renderRhythm(analysis);if(t.classList.contains('rhythm-explore-link'))$('rhythm-explorer').scrollIntoView({behavior:'smooth',block:'start'});},
@@ -3472,8 +3439,6 @@ function handleDocumentChange(event) {
     case 'deployment-year':primary.deploymentYear=t.value;primary.deploymentFocus=null;primary.deploymentPage=0;renderPrimary();break;
     case 'impact-metric-select':state.impactMetric=t.value;renderDashboard();break;
     case 'impact-profile-select':state.impactFocus=t.value;renderImpact(analysis);$('impact-profile-select')?.focus({preventScroll:true});break;
-    case 'impact-matrix-year':state.impactMatrixYear=t.value;state.impactMatrixPage=0;refreshImpactMatrix({focus:{kind:'year'}});break;
-    case 'impact-matrix-size':state.impactMatrixSize=[18,36,54].includes(Number(t.value))?Number(t.value):18;state.impactMatrixPage=0;refreshImpactMatrix({focus:{kind:'size'}});break;
     case 'impact-matrix-release-select':if(t.value)matrixJump(t.value);break;
     case 'impact-release-select':chooseImpactRelease(t.value,{focus:'select'});break;
     case 'impact-timeline-from':case 'impact-timeline-to':{
