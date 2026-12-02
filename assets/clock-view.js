@@ -6,8 +6,8 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-30';
-import {scheduleById} from './working-patterns.js?v=personas-20261202-30';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-31';
+import {scheduleById} from './working-patterns.js?v=personas-20261202-31';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -161,6 +161,17 @@ function usualDay(usual, dayW, colour) {
   };
 }
 
+/** Each day's own first-to-last commit, for days with two or more commits. */
+export function daySpans(points) {
+  const byDay=new Map();
+  for(const {day,y} of points) {
+    const span=byDay.get(day);
+    if(span){span.first=Math.min(span.first,y);span.last=Math.max(span.last,y);span.n++;}
+    else byDay.set(day,{day,first:y,last:y,n:1});
+  }
+  return [...byDay.values()].filter(s=>s.n>1&&s.last>s.first).sort((a,b)=>a.day-b.day);
+}
+
 function actogram(row, model, colour, dayW) {
   const width=model.days*dayW;
   // Runs of days off become one tinted rect each, not one per day, and only
@@ -177,7 +188,9 @@ function actogram(row, model, colour, dayW) {
   const size=Math.min(2.6,Math.max(1.6,dayW-.4));
   const dots=row.points.map(p=>`<rect x="${(p.day*dayW+dayW/2-size/2).toFixed(2)}" y="${(p.y/60*HOUR_H-size/2).toFixed(1)}" width="${size}" height="${size}"/>`).join('');
   const usual=usualDay(row.usual,dayW,colour);
-  return `<svg class="clock-actogram" width="${width}" height="${PLOT_H}" viewBox="0 0 ${width} ${PLOT_H}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${usual.under}${grid}<g class="clock-dots" fill="${colour}">${dots}</g>${usual.over}</svg>`;
+  // A faint stroke per day from its first to its last commit: the real boundaries, under the marks.
+  const spans=`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(1.4,Math.max(.6,dayW*.45)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=(s.day*dayW+dayW/2).toFixed(2);return `<line x1="${x}" x2="${x}" y1="${at(s.first)}" y2="${at(s.last)}"/>`;}).join('')}</g>`;
+  return `<svg class="clock-actogram" width="${width}" height="${PLOT_H}" viewBox="0 0 ${width} ${PLOT_H}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${usual.under}${grid}${spans}<g class="clock-dots" fill="${colour}">${dots}</g>${usual.over}</svg>`;
 }
 
 function punchCard(row, colour) {
@@ -221,5 +234,5 @@ export function clockDayAt(points, x, dayW, reach=6) {
 }
 
 export function clockLegend() {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span><span><i class="clock-key-dot"></i>One commit, at its authored time</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div>`;
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span><span><i class="clock-key-dot"></i>One commit, at its authored time</span><span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div>`;
 }

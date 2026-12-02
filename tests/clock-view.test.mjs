@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clockActivity, renderClockPulse, clockLegend, clockDayAt, usualHours, usualRuns, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
+import {clockActivity, renderClockPulse, clockLegend, clockDayAt, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -128,4 +128,15 @@ test('a late night stays with its evening: commits before 04:00 join the previou
   // 3 March 01:30 is Monday 2 March's night: Monday's 01:00 column, near the end of the row.
   assert.equal(ada.punch[0][Math.floor(sinceDayStart(90)/60)],1);
   assert.equal(ada.punch[0][Math.floor(sinceDayStart(90)/60)],ada.punch[0][21]);
+});
+
+test('each day with two or more commits gets one first-to-last span stroke, under the marks',()=>{
+  const model=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById});
+  assert.deepEqual(daySpans(model.rows[0].points),[{day:1,first:330,last:1090,n:3}]);
+  assert.deepEqual(daySpans([{day:0,y:5},{day:0,y:5},{day:2,y:9}]),[],'a single moment or a single commit is not a span');
+  const html=renderClockPulse(model,{});
+  const spans=[...html.matchAll(/<g class="clock-spans"[^>]*>(.*?)<\/g>/g)].map(m=>(m[1].match(/<line /g)||[]).length);
+  assert.deepEqual(spans,[1,0],'Ada has one multi-commit day; Ben has none');
+  assert.ok(html.indexOf('clock-spans')<html.indexOf('clock-dots'));
+  assert.match(clockLegend(),/first to last commit/);
 });

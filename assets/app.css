@@ -1787,6 +1787,8 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-plot[data-action]{cursor:crosshair}
 .clock-hover{position:absolute;pointer-events:none;z-index:1;border:1.5px solid var(--ink);border-radius:3px;background:#2029240f}
 .clock-usual{fill:none;stroke:#202924;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
+.clock-spans line{stroke-opacity:.38;stroke-linecap:round}.clock-board.is-fit .clock-spans line{stroke-opacity:.22}
+.clock-key-span{width:2px!important;height:12px!important;background:#1d5f86;opacity:.5;border-radius:1px!important}
 .clock-usual-outer{fill-opacity:.1}.clock-usual-inner{fill-opacity:.22}
 .clock-grid.is-midnight{stroke:#c3cdc0;stroke-dasharray:none}
 .clock-key-usual-inner,.clock-key-usual-outer{background:#1d5f86;border-top:1.5px solid #202924;border-bottom:1.5px solid #202924}.clock-key-usual-inner{opacity:.45}.clock-key-usual-outer{opacity:.18;border:0}
