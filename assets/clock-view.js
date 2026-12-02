@@ -6,8 +6,8 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-24';
-import {scheduleById} from './working-patterns.js?v=personas-20261202-24';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-25';
+import {scheduleById} from './working-patterns.js?v=personas-20261202-25';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -53,7 +53,8 @@ export function clockActivity(index, contributors, {from,to}, {workingDaysById={
   return {from,to,days,rows};
 }
 
-const DAY_W=3, HOUR_H=3.5, PLOT_H=24*HOUR_H, CELL_W=5, CELL_H=7;
+// The punch card is as tall as the actogram (7 × 12 = 24 × 3.5), so rows line up.
+const DAY_W=3, HOUR_H=3.5, PLOT_H=24*HOUR_H, CELL_W=7, CELL_H=12, LABEL_W=20;
 const pct = share => share==null?'—':`${Math.round(share*100)}%`;
 const hh = h => String(h).padStart(2,'0');
 
@@ -69,11 +70,13 @@ function monthTicks(model) {
 
 function actogram(row, model, colour) {
   const width=model.days*DAY_W;
-  // Runs of days off become one tinted rect each, not one per day.
+  // Runs of days off become one tinted rect each, not one per day, and only
+  // outside the 09–17 band, so the band stays one unbroken reference line.
   const runs=[];
   for(const d of row.offDays){const last=runs.at(-1);if(last&&last.to===d-1)last.to=d;else runs.push({from:d,to:d});}
   const band=`<rect class="clock-band" x="0" y="${CLOCK_BAND.from/60*HOUR_H}" width="${width}" height="${(CLOCK_BAND.to-CLOCK_BAND.from)/60*HOUR_H}"/>`;
-  const off=runs.map(r=>`<rect class="clock-offday" x="${r.from*DAY_W}" y="0" width="${(r.to-r.from+1)*DAY_W}" height="${PLOT_H}"/>`).join('');
+  const above=CLOCK_BAND.from/60*HOUR_H,below=CLOCK_BAND.to/60*HOUR_H;
+  const off=runs.map(r=>{const x=r.from*DAY_W,w=(r.to-r.from+1)*DAY_W;return `<rect class="clock-offday" x="${x}" y="0" width="${w}" height="${above}"/><rect class="clock-offday" x="${x}" y="${below}" width="${w}" height="${PLOT_H-below}"/>`;}).join('');
   const grid=[6,12,18].map(h=>`<line class="clock-grid" x1="0" x2="${width}" y1="${h*HOUR_H}" y2="${h*HOUR_H}"/>`).join('');
   const dots=row.points.map(p=>`<rect x="${p.day*DAY_W+.3}" y="${(p.minute/60*HOUR_H-1.3).toFixed(1)}" width="2.6" height="2.6"/>`).join('');
   return `<svg class="clock-actogram" width="${width}" height="${PLOT_H}" viewBox="0 0 ${width} ${PLOT_H}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${grid}<g class="clock-dots" fill="${colour}">${dots}</g></svg>`;
@@ -83,9 +86,10 @@ function punchCard(row, colour) {
   const max=Math.max(1,...row.punch.flat());
   const w=24*CELL_W,h=7*CELL_H;
   const band=`<rect class="clock-band" x="${CLOCK_BAND.from/60*CELL_W}" y="0" width="${(CLOCK_BAND.to-CLOCK_BAND.from)/60*CELL_W}" height="${h}"/>`;
-  const dots=row.punch.flatMap((hours,day)=>hours.map((n,hour)=>n?`<circle cx="${hour*CELL_W+CELL_W/2}" cy="${day*CELL_H+CELL_H/2}" r="${(.5+2.6*Math.sqrt(n/max)).toFixed(2)}"><title>${WEEKDAYS[day]} ${hh(hour)}:00–${hh(hour+1)}:00 · ${n} commit${n===1?'':'s'}</title></circle>`:'')).join('');
-  const days=WEEKDAYS.map((d,i)=>i%2===0?`<text x="-3" y="${i*CELL_H+CELL_H/2+2}" text-anchor="end">${d[0]}</text>`:'').join('');
-  return `<svg class="clock-punch" width="${w+14}" height="${h}" viewBox="-14 0 ${w+14} ${h}" role="img" aria-label="${row.name}'s typical week: commits by weekday and hour">${band}${days}<g fill="${colour}">${dots}</g></svg>`;
+  const dots=row.punch.flatMap((hours,day)=>hours.map((n,hour)=>n?`<circle cx="${hour*CELL_W+CELL_W/2}" cy="${day*CELL_H+CELL_H/2}" r="${(.7+2.8*Math.sqrt(n/max)).toFixed(2)}"><title>${WEEKDAYS[day]} ${hh(hour)}:00–${hh(hour+1)}:00 · ${n} commit${n===1?'':'s'}</title></circle>`:'')).join('');
+  const grid=[6,12,18].map(hr=>`<line class="clock-grid" x1="${hr*CELL_W}" x2="${hr*CELL_W}" y1="0" y2="${h}"/>`).join('');
+  const days=WEEKDAYS.map((d,i)=>`<text x="-4" y="${i*CELL_H+CELL_H/2+3}" text-anchor="end">${d.slice(0,2)}</text>`).join('');
+  return `<svg class="clock-punch" width="${w+LABEL_W}" height="${h}" viewBox="${-LABEL_W} 0 ${w+LABEL_W} ${h}" role="img" aria-label="${row.name}'s typical week: commits by weekday and hour">${band}${grid}${days}<g fill="${colour}">${dots}</g></svg>`;
 }
 
 /**
@@ -98,7 +102,7 @@ export function renderClockPulse(model, {colourOf=()=>'#1d5f86', esc=String}={})
   const ticks=monthTicks(model),width=model.days*DAY_W;
   const axis=`<svg class="clock-axis" width="${width}" height="16" viewBox="0 0 ${width} 16" aria-hidden="true">${ticks.map(t=>`<line x1="${t.x}" x2="${t.x}" y1="${t.year?2:9}" y2="16"/><text x="${t.x+2}" y="10">${esc(t.label)}</text>`).join('')}</svg>`;
   const hours=`<div class="clock-hours" aria-hidden="true">${[0,6,12,18].map(h=>`<span style="top:${h*HOUR_H}px">${hh(h)}</span>`).join('')}</div>`;
-  const punchAxis=`<svg class="clock-punch-axis" width="${24*CELL_W+14}" height="16" viewBox="-14 0 ${24*CELL_W+14} 16" aria-hidden="true">${[0,6,12,18].map(h=>`<text x="${h*CELL_W}" y="12">${hh(h)}</text>`).join('')}</svg>`;
+  const punchAxis=`<svg class="clock-punch-axis" width="${24*CELL_W+LABEL_W}" height="16" viewBox="${-LABEL_W} 0 ${24*CELL_W+LABEL_W} 16" aria-hidden="true">${[0,6,12,18,24].map(h=>`<text x="${h*CELL_W}" y="12" text-anchor="middle">${hh(h)}</text>`).join('')}</svg>`;
   const rows=model.rows.map(row=>{
     const colour=colourOf(row.id);
     return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div>${punchCard(row,colour)}${hours}</div><div class="clock-plot">${row.timed?actogram(row,model,colour):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
