@@ -1782,3 +1782,9 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-key-band{background:#e7f1e6;border:1px solid #cfe0cd}.clock-key-off{background:#f3ede1;border:1px solid #e3d8c3}.clock-key-dot{width:4px!important;height:4px!important;background:var(--ink)}
 .clock-key-note{font-style:italic}
 @media(max-width:720px){.clock-board{--clock-person:110px}}
+.clock-board{position:relative}.clock-board.is-fit{min-width:0}
+.clock-plot[data-action]{cursor:crosshair}
+.clock-hover{position:absolute;pointer-events:none;z-index:1;border:1.5px solid var(--ink);border-radius:3px;background:#2029240f}
+.clock-usual{fill:none;stroke:#202924;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
+.clock-key-usual{height:0!important;border-top:1.5px solid #202924;opacity:.6;border-radius:0!important}
+.clock-fit .segment{padding:4px 9px;font-size:10px}
