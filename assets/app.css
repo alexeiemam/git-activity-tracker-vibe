@@ -1775,7 +1775,8 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-band{fill:#e7f1e6}
 .clock-offday{fill:#f6f2ea}
 .clock-grid{stroke:#dfe6dc;stroke-width:.6;stroke-dasharray:2 3}
-.clock-actogram,.clock-punch{display:block;background:#fff;border:1px solid #e3e9e1;border-radius:3px}
+.clock-actogram,.clock-punch{display:block;box-sizing:content-box;background:#fff;border:1px solid #e3e9e1;border-radius:3px}
+/* content-box: with border-box the 1px border shrinks the drawing inside it, and every mark drifts from the hover and the month axis. */
 .clock-dots rect{opacity:.85}
 .clock-empty{display:block;padding:30px 12px;font:11px var(--mono);color:var(--muted)}
 .clock-key{display:flex;flex-wrap:wrap;gap:6px 16px;font:10px var(--mono);color:var(--muted);align-items:center}.clock-key span{display:inline-flex;align-items:center;gap:6px}.clock-key i{display:inline-block;width:12px;height:10px;border-radius:2px}
@@ -1785,6 +1786,8 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-board{position:relative}.clock-board.is-fit{min-width:0}
 .clock-plot[data-action]{cursor:crosshair}
 .clock-hover{position:absolute;pointer-events:none;z-index:1;border:1.5px solid var(--ink);border-radius:3px;background:#2029240f}
-.clock-usual{fill:none;stroke:#202924;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
-.clock-key-usual{height:0!important;border-top:1.5px solid #202924;opacity:.6;border-radius:0!important}
+.clock-usual{fill:none;stroke:#202924;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
+.clock-usual-outer{fill-opacity:.1}.clock-usual-inner{fill-opacity:.22}
+.clock-grid.is-midnight{stroke:#c3cdc0;stroke-dasharray:none}
+.clock-key-usual-inner,.clock-key-usual-outer{background:#1d5f86;border-top:1.5px solid #202924;border-bottom:1.5px solid #202924}.clock-key-usual-inner{opacity:.45}.clock-key-usual-outer{opacity:.18;border:0}
 .clock-fit .segment{padding:4px 9px;font-size:10px}

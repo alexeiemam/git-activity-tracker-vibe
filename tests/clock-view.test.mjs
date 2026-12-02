@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clockActivity, renderClockPulse, clockLegend, clockDayAt, usualHours, CLOCK_BAND, USUAL_MIN_DAYS} from '../assets/clock-view.js';
+import {clockActivity, renderClockPulse, clockLegend, clockDayAt, usualHours, usualRuns, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -19,7 +19,7 @@ test('each timed commit lands on its date and authored minute; untimed ones are 
   const model=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById});
   assert.equal(model.days,8);
   const ada=model.rows[0];
-  assert.deepEqual(ada.points,[{day:1,minute:570},{day:1,minute:1019},{day:1,minute:1330},{day:6,minute:660}]);
+  assert.deepEqual(ada.points.map(p=>[p.day,p.minute,p.y]),[[1,570,330],[1,1019,779],[1,1330,1090],[6,660,420]]);
   assert.equal(ada.untimed,1);
   assert.equal(ada.timed,4);
   assert.equal(ada.inBandShare,3/4);
@@ -29,12 +29,13 @@ test('each timed commit lands on its date and authored minute; untimed ones are 
 
 test('the punch card counts commits by weekday (Monday first) and hour',()=>{
   const [ada,ben,cleo]=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById}).rows;
-  assert.equal(ada.punch[0][9],1);
-  assert.equal(ada.punch[0][16],1);
-  assert.equal(ada.punch[0][22],1);
-  assert.equal(ada.punch[5][11],1);
+  // Columns start at 04:00: column 0 is 04:00–05:00.
+  assert.equal(ada.punch[0][9-4],1);
+  assert.equal(ada.punch[0][16-4],1);
+  assert.equal(ada.punch[0][22-4],1);
+  assert.equal(ada.punch[5][11-4],1);
   assert.equal(ada.punch.flat().reduce((a,b)=>a+b,0),4);
-  assert.equal(ben.punch[2][8],1);
+  assert.equal(ben.punch[2][8-4],1);
   assert.equal(ben.inBandShare,0);
   assert.equal(cleo.timed,0);
   assert.equal(cleo.inBandShare,null);
@@ -49,6 +50,7 @@ test('the board draws one actogram mark per commit, the reference band and a qui
   assert.match(html,/1 without a time/);
   assert.match(html,/No timed commits in these dates/);
   assert.match(html,/Mon 09:00–10:00 · 1 commit/);
+  assert.match(html,/>04<\/span>/,'the hour labels start at 04:00');
   assert.equal(CLOCK_BAND.from,540);
   assert.match(clockLegend(),/not hours worked/);
   assert.equal(renderClockPulse(clockActivity(index,people,{from:'2026-03-09',to:'2026-03-01'})),'');
@@ -56,16 +58,18 @@ test('the board draws one actogram mark per commit, the reference band and a qui
 
 test('usual hours are weekly medians of each day\'s first and last commit, silent where days are too few',()=>{
   const points=[];
-  for(let day=0;day<60;day++){points.push({day,minute:9*60+day},{day,minute:17*60});}
-  points.push({day:30,minute:23*60}); // one late night barely moves a median
+  const at=(day,minute)=>({day,minute,y:sinceDayStart(minute)});
+  for(let day=0;day<60;day++){points.push(at(day,9*60+day),at(day,17*60));}
+  points.push(at(30,23*60)); // one late night barely moves a median
   const usual=usualHours(points);
   assert.deepEqual(usual.map(p=>p.day),[0,7,14,21,28,35,42,49,56]);
   assert.ok(usual.every(p=>p.start!==null));
-  assert.equal(usual[4].end,17*60,'the late night on day 30 does not drag the usual end');
+  assert.equal(usual[4].end,sinceDayStart(17*60),'the late night on day 30 does not drag the usual end');
+  assert.ok(usual.every(p=>p.early<=p.start&&p.late>=p.end),'the longer-days ribbon contains the usual day');
   assert.ok(usual.at(-1).start>usual[0].start,'a drifting start shows as the line moving');
-  assert.equal(usual[4].start,9*60+28-.5,'a straight drift survives smoothing unchanged');
-  assert.ok(usualHours(Array.from({length:30},(_,day)=>({day,minute:600}))).every(p=>p.start===null),'single-commit days say nothing about a span');
-  const sparse=usualHours(Array.from({length:USUAL_MIN_DAYS},(_,i)=>({day:i*20,minute:600})));
+  assert.equal(usual[4].start,sinceDayStart(9*60+28-.5),'a straight drift survives smoothing unchanged');
+  assert.ok(usualHours(Array.from({length:30},(_,day)=>at(day,600))).every(p=>p.start===null),'single-commit days say nothing about a span');
+  const sparse=usualHours(Array.from({length:USUAL_MIN_DAYS},(_,i)=>at(i*20,600)));
   assert.ok(sparse.every(p=>p.start===null),'days far apart never pool into one window');
   assert.deepEqual(usualHours([]),[]);
 });
@@ -91,12 +95,37 @@ test('Fit draws the same marks into a narrower axis and marks itself',()=>{
   assert.match(wide,/data-action="clock-day"/);
 });
 
-test('steady multi-commit days draw the usual start and end as two lines',()=>{
-  const activity=[];
-  for(let d=1;d<=28;d++){const date=`2026-02-${String(d).padStart(2,'0')}`;activity.push(commit(1,date,9,15),commit(1,date,17,40));}
-  const model=clockActivity({activity},[{id:1,displayName:'Ada'}],{from:'2026-02-01',to:'2026-02-28'},{workingDaysById});
-  assert.ok(model.rows[0].usual.every(p=>p.start===555&&p.end===1060));
-  const html=renderClockPulse(model,{});
+const dated=(from,days)=>Array.from({length:days},(_,i)=>new Date(Date.parse(`${from}T12:00:00Z`)+i*864e5).toISOString().slice(0,10));
+
+test('steady multi-commit days draw the usual day as a ribbon with edge lines',()=>{
+  const activity=dated('2026-01-01',70).flatMap(date=>[commit(1,date,9,15),commit(1,date,17,40)]);
+  const model=clockActivity({activity},[{id:1,displayName:'Ada'}],{from:'2026-01-01',to:'2026-03-11'},{workingDaysById});
+  assert.ok(model.rows[0].usual.every(p=>p.start===sinceDayStart(555)&&p.end===sinceDayStart(1060)));
+  const html=renderClockPulse(model,{colourOf:()=>'#123456'});
   assert.equal((html.match(/class="clock-usual"/g)||[]).length,2);
-  assert.match(clockLegend(),/Usual first and last commit/);
+  assert.equal((html.match(/class="clock-usual-inner"/g)||[]).length,1);
+  assert.equal((html.match(/class="clock-usual-outer"/g)||[]).length,1);
+  assert.ok(html.indexOf('clock-usual-inner')<html.indexOf('clock-dots')&&html.indexOf('class="clock-usual"')>html.indexOf('clock-dots'),'ribbons sit under the marks, edges over them');
+  assert.match(clockLegend(),/Usual commit day/);
+  assert.match(clockLegend(),/04:00–04:00/);
+});
+
+test('runs shorter than about six weeks are not drawn',()=>{
+  const sample=(day,start)=>({day,start,end:start&&start+400,early:start,late:start&&start+500});
+  const usual=[0,7,14,21,28].map(d=>sample(d,300)).concat([sample(35,null)],[42,49,56,63,70,77].map(d=>sample(d,300)));
+  const runs=usualRuns(usual);
+  assert.equal(runs.length,1);
+  assert.equal(runs[0].length,USUAL_MIN_RUN);
+  assert.equal(runs[0][0].day,42);
+});
+
+test('a late night stays with its evening: commits before 04:00 join the previous column',()=>{
+  const activity=[commit(1,'2026-03-02',21,0),commit(1,'2026-03-03',1,30),commit(1,'2026-03-01',2,0)];
+  const [ada]=clockActivity({activity},[{id:1,displayName:'Ada'}],{from:'2026-03-01',to:'2026-03-04'},{workingDaysById}).rows;
+  assert.deepEqual(ada.points.map(p=>[p.day,p.minute,p.y]),[[1,1260,1020],[1,90,1290]],'01:30 plots below 21:00 in the same column');
+  assert.equal(ada.timed,3,'a 02:00 commit on the first date belongs to the evening before the range: counted, not drawn');
+  assert.equal(DAY_START,240);
+  // 3 March 01:30 is Monday 2 March's night: Monday's 01:00 column, near the end of the row.
+  assert.equal(ada.punch[0][Math.floor(sinceDayStart(90)/60)],1);
+  assert.equal(ada.punch[0][Math.floor(sinceDayStart(90)/60)],ada.punch[0][21]);
 });
