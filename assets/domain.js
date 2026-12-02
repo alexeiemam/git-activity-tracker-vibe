@@ -4,9 +4,9 @@
  * are additive, unlike the number of calendar dates with any team activity.
  */
 
-import { decodeHerokuBatch, DEPLOYMENT_ENVS } from './deployments.js?v=personas-20261202-31';
-import { mergeGitHistories, bestCaptureStatus } from './history-merge.js?v=personas-20261202-31';
-import { scheduleFor } from './working-patterns.js?v=personas-20261202-31';
+import { decodeHerokuBatch, DEPLOYMENT_ENVS } from './deployments.js?v=personas-20261202-32';
+import { mergeGitHistories, bestCaptureStatus } from './history-merge.js?v=personas-20261202-32';
+import { scheduleFor } from './working-patterns.js?v=personas-20261202-32';
 
 export const METRICS = Object.freeze({
   commits: { label: 'Commits', unit: 'commits', note: 'Commit records, not an estimate of impact' },
@@ -650,14 +650,26 @@ export function workingRhythm(view, focusId = 'selection') {
  * eligible commits and reference cohort from buildAnalysis. No second filter
  * path is introduced for the daily activity pulse or its details.
  */
-export function pulseDayDetails(view, contributorId, date, metric = view.metric) {
+export function pulseDayDetails(view, contributorId, date, metric = view.metric, { dayStart = null } = {}) {
   const id = String(contributorId);
   if (!validDate(date) || date < view.start || date > view.end || !view.selectedIds.has(id)) return null;
   const contributor = view.byId.get(id);
   if (!contributor) return null;
 
-  const commits = contributor.commits.filter(c => c.date === date).sort((a, b) =>
-    (b.authoredAt ?? -1) - (a.authoredAt ?? -1) || String(a.hash).localeCompare(String(b.hash)));
+  // With `dayStart` (minutes), the day runs from that clock time to the same
+  // time on the next date, so a late night stays with its evening; commits are
+  // then listed in the order they happened. Untimed commits keep their date.
+  const minuteOf = c => Number.isInteger(c.hour) ? c.hour * 60 + (c.minute ?? 0) : null;
+  const shifted = c => (minuteOf(c) - dayStart + 1440) % 1440;
+  const next = dayStart === null ? null : dateAtDay(dayNumber(date) + 1);
+  const inDay = dayStart === null ? c => c.date === date : c => {
+    const minute = minuteOf(c);
+    if (minute === null) return c.date === date;
+    return (c.date === date && minute >= dayStart) || (c.date === next && minute < dayStart);
+  };
+  const commits = contributor.commits.filter(inDay).sort(dayStart === null
+    ? (a, b) => (b.authoredAt ?? -1) - (a.authoredAt ?? -1) || String(a.hash).localeCompare(String(b.hash))
+    : (a, b) => (minuteOf(a) === null) - (minuteOf(b) === null) || shifted(a) - shifted(b) || String(a.hash).localeCompare(String(b.hash)));
   const files = commits.flatMap(c => c.files);
   const added = sum(files.map(f => f.added));
   const deleted = sum(files.map(f => f.deleted));
@@ -673,13 +685,15 @@ export function pulseDayDetails(view, contributorId, date, metric = view.metric)
     if (file.binary) prior.binaryTouches++;
     byPath.set(file.path, prior);
   }
-  const times = commits.filter(c => Number.isInteger(c.hour))
-    .map(c => `${String(c.hour).padStart(2, '0')}:${String(c.minute ?? 0).padStart(2, '0')}`).sort();
+  const timed = commits.filter(c => Number.isInteger(c.hour));
+  if (dayStart !== null) timed.sort((a, b) => shifted(a) - shifted(b));
+  const times = timed.map(c => `${String(c.hour).padStart(2, '0')}:${String(c.minute ?? 0).padStart(2, '0')}`);
+  if (dayStart === null) times.sort();
   const metricValue = contributor.daily[metric]?.[date] || 0;
   const referenceValue = sum(view.referenceContributors.map(c => c.daily[metric]?.[date] || 0));
   const referenceCommits = sum(view.referenceContributors.map(c => c.daily.commits[date] || 0));
   return {
-    date, contributorId: id, contributorName: contributor.displayName,
+    date, contributorId: id, contributorName: contributor.displayName, dayStart,
     metric, metricValue, referenceValue,
     reference: view.denominator, share: referenceValue ? metricValue / referenceValue * 100 : null,
     referenceCommits,

@@ -383,3 +383,21 @@ test('release presets cover the work since the latest release, and the latest re
   assert.deepEqual(periodForPreset([],'release-cycle',bounds,releases.slice(0,1)),{start:'2026-01-01',end:'2026-01-10'},'a first release covers history up to it');
   assert.deepEqual(periodForPreset([],'since-release',bounds,[]),{start:'2026-01-01',end:'2026-03-20'},'without releases, all dates');
 });
+
+test('a Time of day popover day runs 04:00 to 04:00, so a late night stays with its evening',()=>{
+  const late=parseGitLog([
+    'COMMIT|n1|a@example.test|Alex|2026-10-28T21:00:00+01:00|evening|1111111','1\t0\ta.txt',
+    'COMMIT|n2|a@example.test|Alex|2026-10-29T01:30:00+01:00|after midnight|1111111','2\t0\ta.txt',
+    'COMMIT|n3|a@example.test|Alex|2026-10-29T10:00:00+01:00|next morning|1111111','3\t0\ta.txt',
+    'COMMIT|n4|a@example.test|Alex|2026-10-28T03:00:00+01:00|the night before|1111111','4\t0\ta.txt',
+  ].join('\n'));
+  const view=buildAnalysis(late,GROUPS,{...base,selectedIds:['0']});
+  const evening=pulseDayDetails(view,'0','2026-10-28','commits',{dayStart:240});
+  assert.deepEqual(evening.commits.map(c=>c.hash),['n1','n2'],'in the order they happened, 01:30 after 21:00');
+  assert.equal(evening.firstLocalTime,'21:00');
+  assert.equal(evening.lastLocalTime,'01:30');
+  assert.equal(evening.added,3);
+  assert.equal(evening.dayStart,240);
+  assert.deepEqual(pulseDayDetails(view,'0','2026-10-29','commits',{dayStart:240}).commits.map(c=>c.hash),['n3']);
+  assert.deepEqual(pulseDayDetails(view,'0','2026-10-28','commits').commits.map(c=>c.hash).sort(),['n1','n4'],'without dayStart the calendar date is unchanged');
+});

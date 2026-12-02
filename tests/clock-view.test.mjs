@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clockActivity, renderClockPulse, clockLegend, clockDayAt, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
+import {clockActivity, renderClockPulse, clockLegend, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -91,7 +91,7 @@ test('Fit draws the same marks into a narrower axis and marks itself',()=>{
   assert.match(fit,/data-day-width="1"/);
   assert.match(fit,/class="clock-actogram" width="8"/);
   assert.equal((fit.match(/<rect x="/g)||[]).length,5);
-  assert.match(fit,/data-clock-fit="fit" aria-pressed="true"/);
+  assert.match(fit,/data-clock-scale="fit" aria-pressed="true"/);
   assert.match(wide,/data-action="clock-day"/);
 });
 
@@ -139,4 +139,34 @@ test('each day with two or more commits gets one first-to-last span stroke, unde
   assert.deepEqual(spans,[1,0],'Ada has one multi-commit day; Ben has none');
   assert.ok(html.indexOf('clock-spans')<html.indexOf('clock-dots'));
   assert.match(clockLegend(),/first to last commit/);
+});
+
+test('Zoom widens the days and grows the hour, so marks become targets',()=>{
+  const model=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById});
+  const zoom=renderClockPulse(model,{scale:'zoom'});
+  assert.match(zoom,/class="clock-board is-zoom"/);
+  assert.match(zoom,/data-day-width="14" data-hour-height="8"/);
+  assert.match(zoom,/class="clock-actogram" width="112" height="192"/);
+  assert.match(zoom,/data-clock-scale="zoom" aria-pressed="true"/);
+  assert.match(zoom,/class="clock-hours" style="height:192px"/);
+  assert.equal(dotSize(14,8),5);
+  assert.ok(dotSize(.3,3.5)>=1.6,'Fit marks never vanish');
+  assert.equal(clockScaleOf('nonsense'),'scroll');
+  assert.match(renderClockPulse(model,{}),/data-clock-scale="scroll" aria-pressed="true"/);
+});
+
+test('picking finds the commit under the pointer, every commit at that spot, or else the whole day',()=>{
+  const g={dayW:14,hourH:8};
+  const points=[{day:2,y:300,hash:'a'},{day:2,y:300,hash:'b'},{day:2,y:600,hash:'c'},{day:9,y:60,hash:'d'}];
+  const xOf=day=>day*g.dayW+g.dayW/2,yOf=y=>y/60*g.hourH;
+  assert.deepEqual(clockPick(points,xOf(2),yOf(600),g),{day:2,y:600,hashes:['c']});
+  assert.deepEqual(clockPick(points,xOf(2)+2,yOf(300)-2,g).hashes,['a','b'],'two commits at the same minute are one mark');
+  assert.deepEqual(clockPick(points,xOf(2),yOf(1200),g),{day:2,y:null,hashes:[]},'empty hours of a day pick the whole day');
+  assert.equal(clockPick(points,xOf(5),yOf(300),g),null,'nothing near: no pick');
+  assert.equal(clockStepDay(points,2,1),9);
+  assert.equal(clockStepDay(points,9,-1),2);
+  assert.equal(clockStepDay(points,9,1),null);
+  const model=clockActivity({activity:[{...commit(1,'2026-03-02',9,0),hash:'h1'}]},[{id:1,displayName:'Ada'}],{from:'2026-03-01',to:'2026-03-03'},{workingDaysById});
+  assert.equal(model.rows[0].points[0].hash,'h1','marks carry their commit');
+  assert.match(clockLegend(),/↑ ↓ step through commits/);
 });

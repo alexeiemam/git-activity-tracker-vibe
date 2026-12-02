@@ -1793,3 +1793,9 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-grid.is-midnight{stroke:#c3cdc0;stroke-dasharray:none}
 .clock-key-usual-inner,.clock-key-usual-outer{background:#1d5f86;border-top:1.5px solid #202924;border-bottom:1.5px solid #202924}.clock-key-usual-inner{opacity:.45}.clock-key-usual-outer{opacity:.18;border:0}
 .clock-fit .segment{padding:4px 9px;font-size:10px}
+.clock-ring{position:absolute;pointer-events:none;z-index:1;border:2px solid var(--ink);border-radius:50%;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;font:700 8px var(--mono);color:var(--ink)}
+.clock-ring[hidden]{display:none}
+.pulse-commit.is-picked{background:#fff6d8;box-shadow:inset 3px 0 0 var(--ink);padding-left:9px;margin-left:-9px;border-radius:0 4px 4px 0}
+.clock-help{margin:6px 0 0;font:10px/1.5 var(--mono);color:var(--muted)}
+.clock-board.is-zoom .clock-dots rect{opacity:.9}
+.pulse-popover.is-pinned .pulse-commit[data-hash]:hover{background:#f3f7f1}

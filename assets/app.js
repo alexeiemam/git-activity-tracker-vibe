@@ -3,39 +3,39 @@ import {
   periodForPreset, releaseDates, seriesForAnalysis, moveContributorIdentities,
   valueInMode, displayModeLabel, sum, seasonalityAnalysis, seasonalMonthValue,
   parseGitHistory, getHistoryDateBounds, withWeekAggregation,
-} from './domain.js?v=personas-20261202-31';
-import { generateDemoLog } from './demo-data.js?v=personas-20261202-31';
-import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261202-31';
-import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261202-31';
-import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261202-31';
-import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261202-31';
-import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261202-31';
-import { releaseScorecard } from './release-scorecard.js?v=personas-20261202-31';
-import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261202-31';
-import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261202-31';
-import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261202-31';
-import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261202-31';
-import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261202-31';
-import { clockActivity, renderClockPulse, clockLegend, clockDayAt } from './clock-view.js?v=personas-20261202-31';
-import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261202-31';
-import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261202-31';
-import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261202-31';
-import { buildStoryAnalysis } from './stories.js?v=personas-20261202-31';
-import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261202-31';
-import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261202-31';
-import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261202-31';
-import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261202-31';
-import { downloadFilename } from './download-names.js?v=personas-20261202-31';
-import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261202-31';
-import { buildDeploymentIndex } from './deployments.js?v=personas-20261202-31';
-import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261202-31';
-import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261202-31';
-import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261202-31';
-import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261202-31';
-import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261202-31';
-import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261202-31';
-import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261202-31';
-import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261202-31';
+} from './domain.js?v=personas-20261202-32';
+import { generateDemoLog } from './demo-data.js?v=personas-20261202-32';
+import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261202-32';
+import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261202-32';
+import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261202-32';
+import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261202-32';
+import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261202-32';
+import { releaseScorecard } from './release-scorecard.js?v=personas-20261202-32';
+import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261202-32';
+import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261202-32';
+import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261202-32';
+import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261202-32';
+import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261202-32';
+import { clockActivity, renderClockPulse, clockLegend, clockPick, clockStepDay, clockScaleOf, CLOCK_SCALES, DAY_START } from './clock-view.js?v=personas-20261202-32';
+import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261202-32';
+import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261202-32';
+import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261202-32';
+import { buildStoryAnalysis } from './stories.js?v=personas-20261202-32';
+import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261202-32';
+import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261202-32';
+import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261202-32';
+import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261202-32';
+import { downloadFilename } from './download-names.js?v=personas-20261202-32';
+import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261202-32';
+import { buildDeploymentIndex } from './deployments.js?v=personas-20261202-32';
+import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261202-32';
+import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261202-32';
+import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261202-32';
+import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261202-32';
+import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261202-32';
+import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261202-32';
+import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261202-32';
+import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261202-32';
 
 const COLORS = ['#13735a','#dd7853','#5379ba','#9170ac','#b88b3c','#3f9a9a','#c66887','#687e41','#c07648','#5376a0','#8c5c79','#508e65'];
 // The analysis worker owns the expensive import and release-DAG calculations.
@@ -53,7 +53,7 @@ function createAnalysisWorker() {
   if (workerFaulted || typeof Worker === 'undefined') return null;
   if (analysisWorker) return analysisWorker;
   try {
-    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261202-31', import.meta.url), {type:'module'});
+    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261202-32', import.meta.url), {type:'module'});
     analysisWorker.onmessage = ({data}) => {
       const job = workerJobs.get(data.id);
       if (!job) return;
@@ -213,7 +213,7 @@ const state = {
   period: 'all', start: null, end: null,
   includeMerges: false, includeReverts: true,
   metric: 'commits', mode: 'total', denominator: 'repository',
-  trend: 'rolling', pulseMode: 'monthly', clockFit:false, pulseLens:'activity', pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE, pulseGapHorizon:DEFAULT_GAP_HORIZON, pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES, pulseDailyChurn:DEFAULT_DAILY_CHURN, pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT, rhythmFocus: 'selection', rhythmDisplay: 'heatmap',
+  trend: 'rolling', pulseMode: 'monthly', clockScale:'scroll', pulseLens:'activity', pulseMetric:'commits',continuityView:DEFAULT_SIGNATURE_MODE, pulseGapHorizon:DEFAULT_GAP_HORIZON, pulseBusyDay:DEFAULT_BUSY_DAY, pulseReleaseLines:DEFAULT_RELEASE_LINES, pulseDailyChurn:DEFAULT_DAILY_CHURN, pulseMomentumWorkdays:DEFAULT_MOMENTUM_WINDOW,pulseLevelWorkdays:DEFAULT_LEVEL_WINDOW,pulseContinuityWeeks:DEFAULT_CONTINUITY_WINDOW, pulseTemporalPeriod:TEMPORAL_PERIOD_DEFAULT,pulseTemporalChurn:TEMPORAL_CHURN_DEFAULT,pulseMeaningfulLines:MEANINGFUL_CHURN_DEFAULT, rhythmFocus: 'selection', rhythmDisplay: 'heatmap',
   seasonMode: 'rate', seasonYears: null, sortKey: 'name', sortDesc: false, rankingOrder: 'name',
   impactTab:'timeline',impactMetric:'commits',impactReleaseHash:null,impactShowAll:false,
   impactTimelineMode:'latest',impactTimelineFrom:null,impactTimelineTo:null,
@@ -927,7 +927,7 @@ function syncScopeAfterLoad() {
     if (typeof s.period==='string') state.period=s.period;
     if (['rolling','weekly','cumulative'].includes(s.trend)) state.trend=s.trend;
     if (['monthly','daily','weekly','clock'].includes(s.pulseMode)) state.pulseMode=s.pulseMode;
-    if (typeof s.clockFit==='boolean') state.clockFit=s.clockFit;
+    if (CLOCK_SCALES[s.clockScale]) state.clockScale=s.clockScale; else if (s.clockFit===true) state.clockScale='fit';
     if (['activity','release-gap','momentum','level','continuity'].includes(s.pulseLens)) state.pulseLens=s.pulseLens;
     if (METRICS[s.pulseMetric]&&METRICS[s.pulseMetric].source!=='releases') state.pulseMetric=s.pulseMetric;
     if (SIGNATURE_MODES.includes(s.continuityView)) state.continuityView=s.continuityView;
@@ -1297,6 +1297,8 @@ let pulsePreviousMode = null;
 let pulsePreviousRange = null;
 let pulsePopoverOrigin = null;
 let pulsePopoverPinned = false;
+/** Time of day: a scale change scrolls to the latest dates; a programmatic scroll does not close the pinned popover. */
+let pulseClockScaleChanged = false, pulseClockScrollGuard = 0;
 let pulseClock = null;
 let pulseSuppressFocus = false;
 let pulseSuppressHoverCell = null;
@@ -1317,6 +1319,7 @@ function hidePulsePopover() {
   if (!popup) return;
   popup.hidden = true;
   popup.classList.remove('is-pinned');
+  $('pulse')?.querySelectorAll('.clock-hover,.clock-ring').forEach(el => { el.hidden = true; });
   popup.setAttribute('role', 'tooltip');
   pulsePopoverOrigin = null;
   pulsePopoverPinned = false;
@@ -1777,13 +1780,15 @@ function renderPulse(view) {
   } else {
     if(clock&&!motionVisible){
       pulseClock=clockActivity(perspectiveIndex,view.contributors,{from:view.start,to:view.end},{workingDaysById:workingDays});
-      container.innerHTML=renderClockPulse(pulseClock,{colourOf:color,esc,fit:state.clockFit});
+      const scale=clockScaleOf(state.clockScale),fit=scale==='fit';
+      container.innerHTML=renderClockPulse(pulseClock,{colourOf:color,esc,scale});
       // Fit measures the room left beside the names and typical weeks, then draws the dates into it.
-      const fixed=state.clockFit?container.querySelector('.clock-fixed'):null;
-      if(fixed)container.innerHTML=renderClockPulse(pulseClock,{colourOf:color,esc,fit:true,dayWidth:Math.max(.2,(container.clientWidth-fixed.offsetWidth-12)/pulseClock.days)});
+      const fixed=fit?container.querySelector('.clock-fixed'):null;
+      if(fixed)container.innerHTML=renderClockPulse(pulseClock,{colourOf:color,esc,scale,dayWidth:Math.max(.2,(container.clientWidth-fixed.offsetWidth-12)/pulseClock.days)});
       $('pulse-key').innerHTML=clockLegend();
       setText('pulse-context','TIME OF DAY / EVERY COMMIT AT ITS AUTHORED CLOCK · TYPICAL WEEK BESIDE');
-      container.scrollLeft=state.clockFit?0:scrollToLatest?container.scrollWidth:oldScroll;
+      container.scrollLeft=fit?0:scrollToLatest||pulseClockScaleChanged?container.scrollWidth:oldScroll;
+      pulseClockScaleChanged=false;
       pulsePreviousMode=state.pulseMode;pulsePreviousRange=range;
       return;
     }
@@ -1838,7 +1843,7 @@ function pulseGapDayDetails(item) {
   return `<div class="pulse-gap-detail"><span class="eyebrow">RELEASE CREDIT × RECENCY × DAY ACTIVITY</span><div class="pulse-gap-detail-top"><strong>${item.score===null?'—':`${pulseScore(item.score)} / 100`}</strong><span>${esc(message[item.reason]||'Descriptive combined signal')}</span></div><div class="pulse-gap-detail-facts"><span>Calendar days since release <b>${item.daysSinceRelease===null?'—':number.format(item.daysSinceRelease)}</b></span><span>Effective weighted release gap <b>${pulseScore(item.effectiveGapDays)} days</b></span><span>Lines in last release, authored by this person <b>${release?`+${number.format(release.linesAdded)} / −${number.format(release.linesDeleted)} (${number.format(release.linesChanged)} changed)`:'—'}</b></span><span>Credit earned by this release <b>${pulseCredit(release)} gap reduction</b></span><span>Authored commits on this date <b>${number.format(item.commits)}</b></span><span>Authored non-VERSION line churn on this date <b>${number.format(item.churn)}</b></span><span>Churn-weighted activity distribution <b>${item.temporal?.distribution===null?'Unmeasurable':ratioLabel(item.temporal?.distribution)}</b></span><span>Additional distribution relief <b>${item.temporal?.distribution===null?'None (unmeasurable)':ratioLabel(MAX_GAP_DISTRIBUTION_RELIEF*item.temporal.distribution)}</b></span><span>Last credited release <b>${last}</b></span></div><small>A small release contribution reduces, but does not entirely reset, the accumulated gap. High authored commit volume or substantial non-VERSION daily churn can neutralise the signal; distributed substantive time windows can soften the remainder by up to 15%. This is not a performance judgement; line counts do not reflect all work.</small></div>`;
 }
 
-function pulseDayMarkup(d,gapItem=null,momentumItem=null,temporalItem=null,levelItem=null,continuityItem=null) {
+function pulseDayMarkup(d,gapItem=null,momentumItem=null,temporalItem=null,levelItem=null,continuityItem=null,{clock=false}={}) {
   const measure=METRICS[d.metric];
   const signed=n=>`${n>0?'+':n<0?'−':''}${number.format(Math.abs(n))}`;
   const share=d.share===null?'— (no reference activity)':`${percent(d.share)} of ${d.reference==='repository'?'repository':'selected cohort'} for this day`;
@@ -1848,21 +1853,22 @@ function pulseDayMarkup(d,gapItem=null,momentumItem=null,temporalItem=null,level
   const fileRows=d.fileChanges.map(f=>`<li><span title="${esc(f.path)}">${esc(f.path)}</span><span>${number.format(f.touches)}× · <span class="number-add">+${number.format(f.added)}</span> / <span class="number-del">−${number.format(f.deleted)}</span>${f.binaryTouches?` · ${number.format(f.binaryTouches)} binary`:''}</span></li>`).join('');
   const events=d.commits.map(c=>{
     const plus=sum(c.files.map(f=>f.added)),minus=sum(c.files.map(f=>f.deleted));
-    return `<li class="pulse-commit"><span class="pulse-commit-line"><span>${esc(pulseTime(c))} · <code>${esc(c.hash?.slice(0,8)||'—')}</code></span><span><span class="number-add">+${number.format(plus)}</span> / <span class="number-del">−${number.format(minus)}</span> · ${c.files.length} files</span></span><span class="pulse-commit-subject">${esc(c.subject||'(No subject)')}${c.isMerge?'<span class="flag merge">merge</span>':''}${c.isRevert?'<span class="flag revert">revert</span>':''}${c.touchesVersion?'<span class="flag version">VERSION</span>':''}</span></li>`;
+    return `<li class="pulse-commit" data-hash="${esc(c.hash||'')}"><span class="pulse-commit-line"><span>${esc(pulseTime(c))} · <code>${esc(c.hash?.slice(0,8)||'—')}</code></span><span><span class="number-add">+${number.format(plus)}</span> / <span class="number-del">−${number.format(minus)}</span> · ${c.files.length} files</span></span><span class="pulse-commit-subject">${esc(c.subject||'(No subject)')}${c.isMerge?'<span class="flag merge">merge</span>':''}${c.isRevert?'<span class="flag revert">revert</span>':''}${c.touchesVersion?'<span class="flag version">VERSION</span>':''}</span></li>`;
   }).join('');
-  return `<div class="pulse-tip-heading"><div><span class="eyebrow">DAILY ACTIVITY · AUTHOR DATE</span><strong>${esc(new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}))}</strong><span>${esc(d.contributorName)}</span></div><button type="button" class="pulse-tip-close" data-action="close-pulse" aria-label="Close activity details">×</button></div>
+  return `<div class="pulse-tip-heading"><div><span class="eyebrow">${clock?'TIME OF DAY · 04:00 TO 04:00 NEXT DAY':'DAILY ACTIVITY · AUTHOR DATE'}</span><strong>${esc(new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}))}</strong><span>${esc(d.contributorName)}</span></div><button type="button" class="pulse-tip-close" data-action="close-pulse" aria-label="Close activity details">×</button></div>
     ${pulseGapDayDetails(gapItem)}
     ${pulseMomentumDayDetails(momentumItem)}
     ${pulseLevelDayDetails(levelItem)}
     ${pulseContinuityDayDetails(continuityItem)}
     ${pulseTemporalDayDetails(temporalItem)}
-    <div class="pulse-tip-focus"><strong>${number.format(d.metricValue)}</strong><div><span>${esc(measure.label)} · day total</span><small>${esc(share)} · reference: ${number.format(d.referenceValue)} ${esc(measure.unit)}</small></div></div>
+    ${clock?'':`<div class="pulse-tip-focus"><strong>${number.format(d.metricValue)}</strong><div><span>${esc(measure.label)} · day total</span><small>${esc(share)} · reference: ${number.format(d.referenceValue)} ${esc(measure.unit)}</small></div></div>`}
     <div class="pulse-tip-facts">${pulseFact('COMMITS',number.format(d.commitsCount))}${pulseFact('LINES ADDED',`+${number.format(d.added)}`)}${pulseFact('LINES REMOVED',`−${number.format(d.deleted)}`)}${pulseFact('TOTAL CHURN',number.format(d.churn))}${pulseFact('FILE TOUCHES',number.format(d.fileTouches))}${pulseFact('DISTINCT FILES',number.format(d.uniqueFiles))}</div>
-    <div class="pulse-tip-extra"><span><strong>Net line change</strong> ${signed(d.net)}</span><span><strong>Binary file touches</strong> ${number.format(d.binaryTouches)}</span><span><strong>Author-local hours</strong> ${esc(when)}</span><span><strong>Commit types</strong> ${esc(flags)}</span><span><strong>Reference commits</strong> ${number.format(d.referenceCommits)} on this day</span></div>
+    <div class="pulse-tip-extra"><span><strong>Net line change</strong> ${signed(d.net)}</span><span><strong>Binary file touches</strong> ${number.format(d.binaryTouches)}</span><span><strong>Author-local hours</strong> ${esc(when)}</span><span><strong>Commit types</strong> ${esc(flags)}</span>${clock?'':`<span><strong>Reference commits</strong> ${number.format(d.referenceCommits)} on this day</span>`}</div>
+    ${clock?`<div class="pulse-tip-events"><span class="eyebrow">ALL ${number.format(d.commitsCount)} COMMITS IN THIS SCOPE</span>${d.commitsCount?`<ol>${events}</ol>`:'<p>No commits for this person on this day. Other contributors may have activity in the reference group.</p>'}</div>`:''}
     <div class="pulse-tip-areas"><span class="eyebrow">TOP-LEVEL AREAS · FILE TOUCHES</span><div>${areas}</div></div>
     <div class="pulse-tip-files"><details><summary>All changed file paths · ${number.format(d.uniqueFiles)} distinct (${number.format(d.fileTouches)} touches)</summary>${d.fileChanges.length?`<ul>${fileRows}</ul>`:'<p>No recorded file changes.</p>'}</details></div>
-    <div class="pulse-tip-events"><span class="eyebrow">ALL ${number.format(d.commitsCount)} COMMITS IN THIS SCOPE</span>${d.commitsCount?`<ol>${events}</ol>`:'<p>No commits for this person on this day. Other contributors may have activity in the reference group.</p>'}</div>
-    <p class="pulse-tip-note">All figures follow the dashboard's people, dates and merge/revert filters. Days use each commit's authored local date; hours use its authored local clock. Counts describe recorded changes, not performance.</p>`;
+    ${clock?'':`<div class="pulse-tip-events"><span class="eyebrow">ALL ${number.format(d.commitsCount)} COMMITS IN THIS SCOPE</span>${d.commitsCount?`<ol>${events}</ol>`:'<p>No commits for this person on this day. Other contributors may have activity in the reference group.</p>'}</div>`}
+    <p class="pulse-tip-note">All figures follow the dashboard's people, dates and merge/revert filters. ${clock?'This day runs from 04:00 to 04:00 the next morning, so commits after midnight stay with their evening;':'Days use each commit\'s authored local date;'} hours use its authored local clock. Counts describe recorded changes, not performance.</p>`;
 }
 function positionPulsePopover(cell) {
   const popup=$('pulse-popover');
@@ -1877,10 +1883,28 @@ function positionPulsePopover(cell) {
 }
 function showPulsePopover(cell,{pin=false}={}) {
   if((state.pulseMode!=='daily'&&state.pulseMode!=='clock')||!analysis || (pulsePopoverPinned && !pin)) return;
-  const details=pulseDayDetails(analysis,cell.dataset.personId,cell.dataset.pulseDay,state.pulseMetric);
+  const clock=state.pulseMode==='clock';
+  const details=pulseDayDetails(analysis,cell.dataset.personId,cell.dataset.pulseDay,state.pulseMetric,clock?{dayStart:DAY_START}:{});
   if(!details)return;
   const popup=$('pulse-popover');
   const same=pulsePopoverOrigin===cell;
+  if(clock){
+    // The 04:00 day, its totals and its commits in order; calendar-day measures do not apply.
+    const dayKey=`${cell.dataset.pulseDay}|${cell.dataset.personId}`;
+    if(popup.hidden||popup.dataset.clockDay!==dayKey){
+      popup.innerHTML=pulseDayMarkup(details,null,null,null,null,null,{clock:true});
+      popup.dataset.clockDay=dayKey;popup.scrollTop=0;
+    }
+    popup.hidden=false;
+    popup.classList.toggle('is-pinned',pin);
+    popup.setAttribute('role',pin?'dialog':'tooltip');
+    popup.setAttribute('aria-label',`Day activity: ${details.contributorName}, ${formatDate(details.date)} from 04:00`);
+    pulsePopoverOrigin=cell;pulsePopoverPinned=pin;
+    highlightClockCommits(cell.dataset.clockHashes?cell.dataset.clockHashes.split(','):[]);
+    positionPulsePopover(cell);
+    return;
+  }
+  delete popup.dataset.clockDay;
   const gapItem=pulseReleaseGap?.byId.get(cell.dataset.personId)?.daily.get(cell.dataset.pulseDay)||null;
   const momentumItem=pulseMomentum?.byId.get(cell.dataset.personId)?.daily.get(cell.dataset.pulseDay)||null;
   const levelItem=pulseLevel?.byId.get(cell.dataset.personId)?.daily.get(cell.dataset.pulseDay)||null;
@@ -1911,41 +1935,118 @@ function showPulsePeriodPopover(cell,{pin=false}={}) {
   pulsePopoverOrigin=cell;pulsePopoverPinned=pin;
   positionPulsePopover(cell);
 }
-/** The date under the pointer in a Time of day actogram, snapped to the nearest day with commits. */
-function clockDayUnder(plot,event) {
+/** A Time of day actogram's row, SVG, board, geometry and screen transform. */
+function clockPlotParts(plot) {
   const svg=plot?.querySelector('.clock-actogram'),board=plot?.closest('.clock-board');
   const row=pulseClock?.rows.find(r=>String(r.id)===plot?.dataset.personId);
-  if(!svg||!board||!row)return null;
-  // Map through the SVG's own screen transform, so the pointer and the marks
-  // agree whatever border, zoom or scaling sits between them.
-  const ctm=svg.getScreenCTM();if(!ctm)return null;
-  const dayW=Number(board.dataset.dayWidth),rect=svg.getBoundingClientRect();
-  const x=new DOMPoint(event.clientX,event.clientY).matrixTransform(ctm.inverse()).x;
-  const day=clockDayAt(row.points,x,dayW);
-  if(day===null)return null;
-  // An outline over that date's column anchors the day popover.
-  const hover=board.querySelector('.clock-hover'),outer=board.getBoundingClientRect();
-  const centre=new DOMPoint(day*dayW+dayW/2,0).matrixTransform(ctm).x,width=Math.max(5,dayW*ctm.a+2);
+  const ctm=svg?.getScreenCTM();
+  if(!svg||!board||!row||!ctm)return null;
+  return {plot,svg,board,row,ctm,g:{dayW:Number(board.dataset.dayWidth),hourH:Number(board.dataset.hourHeight)}};
+}
+/**
+ * Point the day outline (the popover's anchor) at `day`, with `hashes` the
+ * picked commits (empty for the whole day). Positions go through the SVG's
+ * own screen transform, so marks, outline and ring always agree.
+ */
+function setClockTarget(parts,day,hashes) {
+  const {plot,svg,board,ctm,g}=parts;
+  const hover=board.querySelector('.clock-hover'),outer=board.getBoundingClientRect(),rect=svg.getBoundingClientRect();
+  const centre=new DOMPoint(day*g.dayW+g.dayW/2,0).matrixTransform(ctm).x,width=Math.max(5,g.dayW*ctm.a+2);
   hover.style.left=`${centre-outer.left-width/2}px`;
   hover.style.top=`${rect.top-outer.top-2}px`;
   hover.style.width=`${width}px`;hover.style.height=`${rect.height+4}px`;
   hover.dataset.personId=plot.dataset.personId;
   hover.dataset.pulseDay=dateAtDay(dayNumber(board.dataset.from)+day);
+  hover.dataset.clockDayIndex=String(day);
+  hover.dataset.clockHashes=hashes.join(',');
   hover.hidden=false;
+  ringClockCommits(parts,hashes);
   return hover;
 }
+/** A ring around the mark of the given commits, or none. */
+function ringClockCommits(parts,hashes) {
+  const ring=parts.board.querySelector('.clock-ring');
+  const point=hashes.length?parts.row.points.find(p=>hashes.includes(p.hash)):null;
+  if(!ring)return;
+  if(!point){ring.hidden=true;return;}
+  const {ctm,g,board}=parts,outer=board.getBoundingClientRect();
+  const at=new DOMPoint(point.day*g.dayW+g.dayW/2,point.y/60*g.hourH).matrixTransform(ctm);
+  const size=Math.max(10,Math.min(16,g.hourH*1.8));
+  ring.style.left=`${at.x-outer.left-size/2}px`;ring.style.top=`${at.y-outer.top-size/2}px`;
+  ring.style.width=ring.style.height=`${size}px`;
+  ring.textContent=hashes.length>1?String(hashes.length):'';
+  ring.title=hashes.length>1?`${hashes.length} commits at the same minute`:'';
+  ring.hidden=false;
+}
+/** What the pointer is over in a Time of day actogram: a commit within its day, or the whole day. */
+function clockTargetUnder(plot,event) {
+  const parts=clockPlotParts(plot);
+  if(!parts)return null;
+  const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(parts.ctm.inverse());
+  const pick=clockPick(parts.row.points,local.x,local.y,parts.g);
+  return pick?setClockTarget(parts,pick.day,pick.hashes):null;
+}
+/** Mark the picked commits in the open day popover and bring the first into view. */
+function highlightClockCommits(hashes) {
+  const popup=$('pulse-popover');
+  let first=null;
+  for(const li of popup.querySelectorAll('.pulse-commit[data-hash]')){
+    const on=hashes.includes(li.dataset.hash);
+    li.classList.toggle('is-picked',on);
+    if(on&&!first)first=li;
+  }
+  if(!first)return;
+  const top=first.offsetTop-popup.clientHeight/3;
+  if(first.offsetTop<popup.scrollTop||first.offsetTop+first.offsetHeight>popup.scrollTop+popup.clientHeight)popup.scrollTop=Math.max(0,top);
+}
 function hideClockHover() {
-  const hover=$('pulse').querySelector('.clock-hover');
-  if(hover&&!pulsePopoverPinned)hover.hidden=true;
+  const board=$('pulse').querySelector('.clock-board');
+  if(board&&!pulsePopoverPinned){board.querySelector('.clock-hover').hidden=true;board.querySelector('.clock-ring').hidden=true;}
   if(!pulsePopoverPinned&&pulsePopoverOrigin?.classList.contains('clock-hover'))hidePulsePopover();
 }
 function onClockPointerMove(event) {
   if(state.pulseMode!=='clock'||pulsePopoverPinned)return;
   const plot=event.target.closest?.('.clock-plot[data-person-id]');
-  const previous=$('pulse').querySelector('.clock-hover')?.dataset.pulseDay+'|'+$('pulse').querySelector('.clock-hover')?.dataset.personId;
-  const hover=plot?clockDayUnder(plot,event):null;
+  const hover=plot?clockTargetUnder(plot,event):null;
   if(!hover)return hideClockHover();
-  if(pulsePopoverOrigin!==hover||previous!==`${hover.dataset.pulseDay}|${hover.dataset.personId}`){pulsePopoverOrigin=null;showPulsePopover(hover);}
+  // Moving between commits of the same day only moves the highlight.
+  showPulsePopover(hover);
+}
+/** With the popover pinned, ↑ ↓ step through the day's commits and ← → through days with commits. */
+function onClockKey(event) {
+  if(state.pulseMode!=='clock'||!pulsePopoverPinned||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
+  const hover=$('pulse').querySelector('.clock-hover');
+  if(!hover||hover.hidden||pulsePopoverOrigin!==hover)return;
+  const plot=$('pulse').querySelector(`.clock-plot[data-person-id="${CSS.escape(hover.dataset.personId)}"]`);
+  const parts=clockPlotParts(plot);
+  if(!parts)return;
+  event.preventDefault();
+  const day=Number(hover.dataset.clockDayIndex);
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+    const next=clockStepDay(parts.row.points,day,event.key==='ArrowRight'?1:-1);
+    if(next===null)return;
+    revealClockDay(parts,next);
+    showPulsePopover(setClockTarget(clockPlotParts(plot),next,[]),{pin:true});
+    return;
+  }
+  const items=[...$('pulse-popover').querySelectorAll('.pulse-commit[data-hash]')];
+  const current=items.findIndex(li=>li.classList.contains('is-picked'));
+  const index=current<0?(event.key==='ArrowDown'?0:items.length-1):Math.max(0,Math.min(items.length-1,current+(event.key==='ArrowDown'?1:-1)));
+  const hash=items[index]?.dataset.hash;
+  if(!hash)return;
+  const point=parts.row.points.find(p=>p.hash===hash);
+  const hashes=point?parts.row.points.filter(p=>p.day===point.day&&p.y===point.y).map(p=>p.hash):[hash];
+  setClockTarget(parts,day,hashes);
+  highlightClockCommits(hashes);
+}
+/** Scroll the board sideways so `day` is in view, without the scroll closing the pinned popover. */
+function revealClockDay(parts,day) {
+  const container=$('pulse'),fixed=container.querySelector('.clock-fixed');
+  const x=parts.svg.getBoundingClientRect().left+day*parts.g.dayW*parts.ctm.a;
+  const view=container.getBoundingClientRect(),left=view.left+(fixed?.offsetWidth||0);
+  if(x>=left+20&&x<=view.right-20)return;
+  pulseClockScrollGuard=performance.now()+400;
+  container.scrollLeft+=x-(left+view.right)/2;
 }
 function onPulsePointerOver(event) {
   if(pulsePopoverPinned)return;
@@ -2982,7 +3083,7 @@ function sessionPayload() {
   const payload={version:3,exportedAt:new Date().toISOString(),rangeYears:Number($('range-select').value),rawLog:activeRawLog,
     mergeGroups:mergeGroups.map(g=>({displayName:g.displayName,emails:[...g.emails],...groupSettings(g)})),
     scope:{selectedEmails,period:state.period,start:state.start,end:state.end,followsLatest:scopeFollowsLatest,metric:state.metric,mode:state.mode,denominator:state.denominator,
-      includeMerges:state.includeMerges,includeReverts:state.includeReverts,trend:state.trend,pulseMode:state.pulseMode,clockFit:state.clockFit,
+      includeMerges:state.includeMerges,includeReverts:state.includeReverts,trend:state.trend,pulseMode:state.pulseMode,clockScale:state.clockScale,
       pulseLens:state.pulseLens,pulseMetric:state.pulseMetric,motionViews:state.motionViews,motionWeeks:state.motionWeeks,motionStep:state.motionStep,motionTrail:state.motionTrail,motionLabels:state.motionLabels,motionLevelDisplay:state.motionLevelDisplay,pulseGapHorizon:state.pulseGapHorizon,pulseBusyDay:state.pulseBusyDay,pulseReleaseLines:state.pulseReleaseLines,pulseDailyChurn:state.pulseDailyChurn,pulseMomentumWorkdays:state.pulseMomentumWorkdays,pulseLevelWorkdays:state.pulseLevelWorkdays,pulseContinuityWeeks:state.pulseContinuityWeeks,continuityView:state.continuityView,pulseTemporalPeriod:state.pulseTemporalPeriod,pulseTemporalChurn:state.pulseTemporalChurn,pulseMeaningfulLines:state.pulseMeaningfulLines,
       rhythmDisplay:state.rhythmDisplay,seasonMode:state.seasonMode,seasonYears:state.seasonYears?[...state.seasonYears]:null,
       rhythmFocusEmail:emailForId(state.rhythmFocus),
@@ -3392,12 +3493,14 @@ const ACTIONS={
   'rhythm-inspect':(_e,t)=>{const next={kind:t.dataset.rhythmKind,index:Number(t.dataset.rhythmIndex)};rhythmPinned=rhythmDatumKey(rhythmPinned)===rhythmDatumKey(next)?null:next;rhythmHover=next;renderRhythmDetail();},
   'rhythm-unpin':()=>{rhythmPinned=null;rhythmHover=null;renderRhythmDetail();},
   'clock-day':(event,plot)=>{
-    const before=$('pulse').querySelector('.clock-hover'),was=pulsePopoverPinned&&!before?.hidden?`${before.dataset.pulseDay}|${before.dataset.personId}`:null;
-    const hover=clockDayUnder(plot,event);
-    if(!hover||was===`${hover.dataset.pulseDay}|${hover.dataset.personId}`){pulsePopoverPinned=false;return hideClockHover();}
-    pulsePopoverOrigin=null;showPulsePopover(hover,{pin:true});
+    // Clicking keeps the day open; clicking the same commit, or the same whole day, again closes it.
+    const before=$('pulse').querySelector('.clock-hover');
+    const was=pulsePopoverPinned&&!before?.hidden?`${before.dataset.pulseDay}|${before.dataset.personId}|${before.dataset.clockHashes}`:null;
+    const hover=clockTargetUnder(plot,event);
+    if(!hover||was===`${hover.dataset.pulseDay}|${hover.dataset.personId}|${hover.dataset.clockHashes}`){pulsePopoverPinned=false;return hideClockHover();}
+    showPulsePopover(hover,{pin:true});
   },
-  'clock-fit':(_e,t)=>{state.clockFit=t.dataset.clockFit==='fit';hidePulsePopover();if(analysis)renderPulse(analysis);},
+  'clock-scale':(_e,t)=>{state.clockScale=clockScaleOf(t.dataset.clockScale);pulseClockScaleChanged=true;hidePulsePopover();if(analysis)renderPulse(analysis);},
   'pulse-day':(_e,t)=>{if(pulsePopoverPinned&&pulsePopoverOrigin===t)hidePulsePopover();else showPulsePopover(t,{pin:true});},
   'pulse-period':(_e,t)=>{if(pulsePopoverPinned&&pulsePopoverOrigin===t)hidePulsePopover();else showPulsePeriodPopover(t,{pin:true});},
   'close-pulse':closePulseAndRestoreFocus,
@@ -3617,7 +3720,15 @@ function init() {
   $('pulse').addEventListener('pointerout',onPulsePointerOut);
   $('pulse').addEventListener('focusin',event=>{const cell=event.target.closest('[data-pulse-day],[data-pulse-period]');if(cell&&!pulsePopoverPinned&&!pulseSuppressFocus)(cell.hasAttribute('data-pulse-period')?showPulsePeriodPopover(cell):showPulsePopover(cell));});
   $('pulse').addEventListener('focusout',onPulseFocusOut);
-  $('pulse').addEventListener('scroll',()=>hidePulsePopover(),{passive:true});
+  $('pulse').addEventListener('scroll',()=>{if(performance.now()<pulseClockScrollGuard)return;hidePulsePopover();hideClockHover();},{passive:true});
+  // In a pinned Time of day popover, pointing at a commit rings its mark; leaving the list restores the pick.
+  $('pulse-popover').addEventListener('pointerover',event=>{
+    if(state.pulseMode!=='clock'||!pulsePopoverPinned)return;
+    const li=event.target.closest('.pulse-commit[data-hash]'),hover=$('pulse').querySelector('.clock-hover');
+    const parts=clockPlotParts($('pulse').querySelector(`.clock-plot[data-person-id="${CSS.escape(hover?.dataset.personId||'')}"]`));
+    if(parts)ringClockCommits(parts,li?[li.dataset.hash]:(hover.dataset.clockHashes?hover.dataset.clockHashes.split(','):[]));
+  });
+  document.addEventListener('keydown',onClockKey);
   $('pulse-popover').addEventListener('pointerleave',event=>{if(!pulsePopoverPinned&&!pulsePopoverOrigin?.contains(event.relatedTarget))hidePulsePopover();});
   document.addEventListener('keydown',event=>{
     if (event.key !== 'Escape') return;
