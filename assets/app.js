@@ -3,38 +3,39 @@ import {
   periodForPreset, releaseDates, seriesForAnalysis, moveContributorIdentities,
   valueInMode, displayModeLabel, sum, seasonalityAnalysis, seasonalMonthValue,
   parseGitHistory, getHistoryDateBounds, withWeekAggregation,
-} from './domain.js?v=personas-20261128-23';
-import { generateDemoLog } from './demo-data.js?v=personas-20261128-23';
-import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261128-23';
-import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261128-23';
-import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261128-23';
-import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261128-23';
-import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261128-23';
-import { releaseScorecard } from './release-scorecard.js?v=personas-20261128-23';
-import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261128-23';
-import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261128-23';
-import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261128-23';
-import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261128-23';
-import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261128-23';
-import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261128-23';
-import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261128-23';
-import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261128-23';
-import { buildStoryAnalysis } from './stories.js?v=personas-20261128-23';
-import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261128-23';
-import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261128-23';
-import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261128-23';
-import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261128-23';
-import { downloadFilename } from './download-names.js?v=personas-20261128-23';
-import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261128-23';
-import { buildDeploymentIndex } from './deployments.js?v=personas-20261128-23';
-import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261128-23';
-import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261128-23';
-import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261128-23';
-import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261128-23';
-import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261128-23';
-import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261128-23';
-import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261128-23';
-import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261128-23';
+} from './domain.js?v=personas-20261202-24';
+import { generateDemoLog } from './demo-data.js?v=personas-20261202-24';
+import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261202-24';
+import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261202-24';
+import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261202-24';
+import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261202-24';
+import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261202-24';
+import { releaseScorecard } from './release-scorecard.js?v=personas-20261202-24';
+import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261202-24';
+import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261202-24';
+import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261202-24';
+import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261202-24';
+import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261202-24';
+import { clockActivity, renderClockPulse, clockLegend } from './clock-view.js?v=personas-20261202-24';
+import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261202-24';
+import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261202-24';
+import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261202-24';
+import { buildStoryAnalysis } from './stories.js?v=personas-20261202-24';
+import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261202-24';
+import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261202-24';
+import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261202-24';
+import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261202-24';
+import { downloadFilename } from './download-names.js?v=personas-20261202-24';
+import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261202-24';
+import { buildDeploymentIndex } from './deployments.js?v=personas-20261202-24';
+import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261202-24';
+import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261202-24';
+import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261202-24';
+import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261202-24';
+import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261202-24';
+import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261202-24';
+import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261202-24';
+import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261202-24';
 
 const COLORS = ['#13735a','#dd7853','#5379ba','#9170ac','#b88b3c','#3f9a9a','#c66887','#687e41','#c07648','#5376a0','#8c5c79','#508e65'];
 // The analysis worker owns the expensive import and release-DAG calculations.
@@ -52,7 +53,7 @@ function createAnalysisWorker() {
   if (workerFaulted || typeof Worker === 'undefined') return null;
   if (analysisWorker) return analysisWorker;
   try {
-    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261128-23', import.meta.url), {type:'module'});
+    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261202-24', import.meta.url), {type:'module'});
     analysisWorker.onmessage = ({data}) => {
       const job = workerJobs.get(data.id);
       if (!job) return;
@@ -925,7 +926,7 @@ function syncScopeAfterLoad() {
     state.includeReverts=s.includeReverts !== false;
     if (typeof s.period==='string') state.period=s.period;
     if (['rolling','weekly','cumulative'].includes(s.trend)) state.trend=s.trend;
-    if (['monthly','daily','weekly'].includes(s.pulseMode)) state.pulseMode=s.pulseMode;
+    if (['monthly','daily','weekly','clock'].includes(s.pulseMode)) state.pulseMode=s.pulseMode;
     if (['activity','release-gap','momentum','level','continuity'].includes(s.pulseLens)) state.pulseLens=s.pulseLens;
     if (METRICS[s.pulseMetric]&&METRICS[s.pulseMetric].source!=='releases') state.pulseMetric=s.pulseMetric;
     if (SIGNATURE_MODES.includes(s.continuityView)) state.continuityView=s.continuityView;
@@ -936,6 +937,7 @@ function syncScopeAfterLoad() {
     if(MOTION_LABELS.includes(s.motionLabels))state.motionLabels=s.motionLabels;
     if(['strip','map'].includes(s.motionLevelDisplay))state.motionLevelDisplay=s.motionLevelDisplay;
     if (state.pulseMode==='weekly'&&state.pulseLens!=='continuity')state.pulseMode='monthly';
+    if (state.pulseMode==='clock'&&state.pulseLens!=='activity')state.pulseMode='monthly';
     if (GAP_HORIZONS.includes(s.pulseGapHorizon)) state.pulseGapHorizon=s.pulseGapHorizon;
     if (BUSY_DAY_THRESHOLDS.includes(s.pulseBusyDay)) state.pulseBusyDay=s.pulseBusyDay;
     if (RELEASE_LINE_THRESHOLDS.includes(s.pulseReleaseLines)) state.pulseReleaseLines=s.pulseReleaseLines;
@@ -1092,7 +1094,7 @@ function updateControls() {
   $('denominator-select').value=state.denominator;
   $('denominator-select').disabled=false;
   $('metric-explanation').textContent=`${METRICS[state.metric].note}. ${state.mode==='share' ? 'Share uses the reference selected below.' : 'Reference is used for percent context and hotspots.'}`;
-  document.querySelectorAll('[data-pulse-mode]').forEach(btn=>{if(btn.dataset.pulseMode==='weekly')btn.hidden=state.pulseLens!=='continuity';const yes=btn.dataset.pulseMode===state.pulseMode;btn.classList.toggle('active',yes);btn.setAttribute('aria-pressed',String(yes));});
+  document.querySelectorAll('[data-pulse-mode]').forEach(btn=>{if(btn.dataset.pulseMode==='weekly')btn.hidden=state.pulseLens!=='continuity';if(btn.dataset.pulseMode==='clock')btn.hidden=state.pulseLens!=='activity';const yes=btn.dataset.pulseMode===state.pulseMode;btn.classList.toggle('active',yes);btn.setAttribute('aria-pressed',String(yes));});
   document.querySelectorAll('[data-pulse-lens]').forEach(btn=>{const yes=btn.dataset.pulseLens===state.pulseLens;btn.classList.toggle('active',yes);btn.setAttribute('aria-pressed',String(yes));});
 }
 function renderScope(view) {
@@ -1683,7 +1685,7 @@ function renderDailyPulse(view) {
 function renderPulse(view) {
   if(stopMotionExplorer){stopMotionExplorer();stopMotionExplorer=null;}
   hidePulsePopover();
-  const daily=state.pulseMode==='daily',weekly=state.pulseMode==='weekly';
+  const daily=state.pulseMode==='daily',weekly=state.pulseMode==='weekly',clock=state.pulseMode==='clock'&&state.pulseLens==='activity';
   const continuityMode=state.pulseLens==='continuity';
   const gapMode=state.pulseLens==='release-gap',momentumMode=state.pulseLens==='momentum',levelMode=state.pulseLens==='level';
   const signalMode=gapMode||momentumMode||levelMode||continuityMode;
@@ -1691,7 +1693,7 @@ function renderPulse(view) {
   const container=$('pulse');
   const oldScroll=container.scrollLeft;
   const range=`${view.start}|${view.end}`;
-  const scrollToLatest=(daily||weekly)&&(pulsePreviousMode!==state.pulseMode||pulsePreviousRange!==range);
+  const scrollToLatest=(daily||weekly||clock)&&(pulsePreviousMode!==state.pulseMode||pulsePreviousRange!==range);
   const workingDays=workingDaysById();
   pulseTemporal=!signalMode?temporalActivitySummary(perspectiveIndex,view.contributors,{from:view.start,to:view.end},{...timing,workingDaysById:workingDays}):null;
   pulseReleaseGap=gapMode?releaseGapMatrix(perspectiveIndex,view.contributors,{from:view.start,to:view.end},
@@ -1733,7 +1735,7 @@ function renderPulse(view) {
   $('pulse-temporal-churn').value=String(state.pulseTemporalChurn);
   $('pulse-meaningful-lines').value=String(state.pulseMeaningfulLines);
   setText('pulse-temporal-settings-caption',`${state.pulseTemporalPeriod}m windows · ${state.pulseTemporalChurn} lines/window · ${state.pulseMeaningfulLines} lines/day`);
-  document.querySelectorAll('[data-pulse-mode]').forEach(btn=>{if(btn.dataset.pulseMode==='weekly')btn.hidden=!continuityMode;const selected=btn.dataset.pulseMode===state.pulseMode;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected));});
+  document.querySelectorAll('[data-pulse-mode]').forEach(btn=>{if(btn.dataset.pulseMode==='weekly')btn.hidden=!continuityMode;if(btn.dataset.pulseMode==='clock')btn.hidden=state.pulseLens!=='activity';const selected=btn.dataset.pulseMode===state.pulseMode;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected));});
   document.querySelectorAll('[data-pulse-lens]').forEach(btn=>{const selected=btn.dataset.pulseLens===state.pulseLens;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected));});
   $('pulse-gap-summary').hidden=!gapMode||!view.contributors.length;
   $('pulse-gap-summary').innerHTML=gapMode&&view.contributors.length?pulseGapSummary(pulseReleaseGap):'';
@@ -1759,6 +1761,8 @@ function renderPulse(view) {
     ? `Signal (0–100) = 100 × weighted release gap × max(1 − daily commits / ${state.pulseBusyDay}, 0) × max(1 − daily non-VERSION changed lines / ${state.pulseDailyChurn}, 0) × (1 − 0.15 × churn-weighted time distribution). The gap grows to 100% in ${state.pulseGapHorizon} days; incremental tagged releases reduce it by min(your shipped changed lines / ${state.pulseReleaseLines}, 1). A busy commit day or substantial churn can neutralise the signal; meaningful changes spread across distinct ${state.pulseTemporalPeriod}-minute windows can modestly soften any remainder (max 15%). ${daily?'Each square is one date; open a cell for its evidence.':'Each monthly square averages eligible working-day signals.'} Each person's non-working days (set per identity; Mon–Fri unless changed) are not scored, but they recede to a small dot, and work on them shows full size with a warm ring and still counts. Unobserved dates and days before measurable release credit are not scored.`
     :momentumMode
     ? `Direction (−100 to +100): compare the latest ${state.pulseMomentumWorkdays} workdays with the prior ${state.pulseMomentumWorkdays} workdays for the same person. Daily contribution units blend 25% commits, 45% non-VERSION changed lines, 15% churn-weighted distribution, and 15% authored lines shipped in tagged releases. Window pace = 75% average units + 25% consistency (share of workdays with ≥ ${state.pulseMeaningfulLines} changed lines). Momentum = 100 × (recent pace − previous pace) / (recent pace + previous pace + 0.1). Positive is building; negative is cooling; zero can also mean no observed activity. The summary below separately shows absolute recent recorded contribution level. ${daily?'Open a date for both windows and today’s evidence.':'Monthly cells average scored working days, so opposing directions can cancel.'} At least ${2*state.pulseMomentumWorkdays} imported working days are required. Each person's non-working days (set per identity; Mon–Fri unless changed) are not scored, but they recede to a small dot, and work on them shows full size with a warm ring and counts in the window that spans it.`
+    :clock
+    ? 'Each thin column is one date, midnight at the top; each mark is a commit at its authored time. The pale band is 09:00–17:00 and tinted columns are days off in each person\'s schedule. Beside each name, the typical week: larger dots mean more commits in that weekday and hour. Clocks are each author\'s own time zone and show when changes were recorded, not hours worked.'
     :daily
     ? `Each square is one authored day (Mon–Sun). Open a cell to see its first/last commit, span, active ${state.pulseTemporalPeriod}-minute windows and churn-weighted distribution. A single commit has unknown spread, not zero contribution. Scroll sideways for older weeks.`
     : 'One square per person and calendar month. Intensity shows the chosen colour-by measure. The distribution summary underneath adds meaningful-day consistency, recorded clock span and timed-window coverage.');
@@ -1769,6 +1773,14 @@ function renderPulse(view) {
     container.innerHTML=empty('Select contributors and a valid time window.');
     $('pulse-key').innerHTML=legend||intensityLegend(makeIntensityScale([]));
   } else {
+    if(clock&&!motionVisible){
+      container.innerHTML=renderClockPulse(clockActivity(perspectiveIndex,view.contributors,{from:view.start,to:view.end},{workingDaysById:workingDays}),{colourOf:color,esc});
+      $('pulse-key').innerHTML=clockLegend();
+      setText('pulse-context','TIME OF DAY / EVERY COMMIT AT ITS AUTHORED CLOCK · TYPICAL WEEK BESIDE');
+      container.scrollLeft=scrollToLatest?container.scrollWidth:oldScroll;
+      pulsePreviousMode=state.pulseMode;pulsePreviousRange=range;
+      return;
+    }
     const scale=motionVisible||signatureMode?null:continuityMode?(daily?renderContinuityDailyPulse(view):renderContinuityPeriodPulse(view,weekly?'weekly':'monthly')):daily?renderDailyPulse(view):renderMonthlyPulse(view);
     if(motionVisible){
       const colours=Object.fromEntries(view.contributors.map(c=>[String(c.id),color(c.id)]));
@@ -3281,9 +3293,9 @@ const ACTIONS={
   'solo':(_e,t)=>{state.selectedIds=new Set([t.dataset.personId]);renderDashboard();},
   'reset-filters':resetFilters,
   'trend-mode':(_e,t)=>{state.trend=t.dataset.trend;if(analysis)renderTrend(analysis);},
-  'pulse-mode':(_e,t)=>{if(t.dataset.pulseMode==='weekly'&&state.pulseLens!=='continuity')return;state.pulseMode=t.dataset.pulseMode;updateControls();if(analysis)renderPulse(analysis);},
+  'pulse-mode':(_e,t)=>{if(t.dataset.pulseMode==='weekly'&&state.pulseLens!=='continuity')return;if(t.dataset.pulseMode==='clock'&&state.pulseLens!=='activity')return;state.pulseMode=t.dataset.pulseMode;updateControls();if(analysis)renderPulse(analysis);},
   'pulse-motion-view':(_e,t)=>{const lens=state.pulseLens==='continuity'?state.continuityView:state.pulseLens;if(!MOTION_MODES.includes(lens))return;if(!['cells','motion'].includes(t.dataset.motionView))return;state.motionViews[lens]=t.dataset.motionView;state.motionFrameIndex=-1;if(analysis)renderPulse(analysis);},
-  'pulse-lens':(_e,t)=>{const previous=state.pulseLens;state.pulseLens=t.dataset.pulseLens;if(previous!=='continuity'&&state.pulseLens==='continuity')state.pulseMode='weekly';else if(state.pulseMode==='weekly'&&state.pulseLens!=='continuity')state.pulseMode='monthly';updateControls();if(analysis)renderPulse(analysis);},
+  'pulse-lens':(_e,t)=>{const previous=state.pulseLens;state.pulseLens=t.dataset.pulseLens;if(previous!=='continuity'&&state.pulseLens==='continuity')state.pulseMode='weekly';else if(state.pulseMode==='weekly'&&state.pulseLens!=='continuity')state.pulseMode='monthly';if(state.pulseMode==='clock'&&state.pulseLens!=='activity')state.pulseMode='monthly';updateControls();if(analysis)renderPulse(analysis);},
   'continuity-view':(_e,t)=>{if(!SIGNATURE_MODES.includes(t.dataset.continuityView))return;state.continuityView=t.dataset.continuityView;updateControls();if(analysis)renderPulse(analysis);},
   'season-mode':(_e,t)=>{state.seasonMode=t.dataset.seasonMode;seasonHover=null;seasonPinned=null;renderSeasonality(analysis);},
   'season-all-years':()=>{state.seasonYears=null;seasonHover=null;seasonPinned=null;renderSeasonality(analysis);},

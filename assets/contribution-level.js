@@ -7,10 +7,10 @@
  * selected-cohort peer comparisons reveal sustained, unusually high levels.
  * No score is a measure of work hours, output quality or individual performance.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261128-23';
-import {dailyEvidence} from './momentum.js?v=personas-20261128-23';
-import {temporalActivityByPerson,emptyTemporalDay,temporalOptions} from './temporal-activity.js?v=personas-20261128-23';
-import {scheduleById,countAgainstSchedule} from './working-patterns.js?v=personas-20261128-23';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-24';
+import {dailyEvidence} from './momentum.js?v=personas-20261202-24';
+import {temporalActivityByPerson,emptyTemporalDay,temporalOptions} from './temporal-activity.js?v=personas-20261202-24';
+import {scheduleById,countAgainstSchedule} from './working-patterns.js?v=personas-20261202-24';
 
 export const LEVEL_WINDOWS = Object.freeze([5,10,20]);
 export const DEFAULT_LEVEL_WINDOW = 10;

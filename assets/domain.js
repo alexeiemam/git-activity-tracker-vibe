@@ -4,9 +4,9 @@
  * are additive, unlike the number of calendar dates with any team activity.
  */
 
-import { decodeHerokuBatch, DEPLOYMENT_ENVS } from './deployments.js?v=personas-20261128-23';
-import { mergeGitHistories, bestCaptureStatus } from './history-merge.js?v=personas-20261128-23';
-import { scheduleFor } from './working-patterns.js?v=personas-20261128-23';
+import { decodeHerokuBatch, DEPLOYMENT_ENVS } from './deployments.js?v=personas-20261202-24';
+import { mergeGitHistories, bestCaptureStatus } from './history-merge.js?v=personas-20261202-24';
+import { scheduleFor } from './working-patterns.js?v=personas-20261202-24';
 
 export const METRICS = Object.freeze({
   commits: { label: 'Commits', unit: 'commits', note: 'Commit records, not an estimate of impact' },

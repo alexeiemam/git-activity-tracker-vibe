@@ -1760,3 +1760,25 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .primary-worked-table td.is-level .primary-worked-balance{background:#eef0ec;color:var(--muted)}
 .primary-worked-table td .primary-worked-balance{display:block;width:max-content}
 .primary-worked-key.is-above{color:#1d5f86}.primary-worked-key.is-below{color:#9a5212}
+.clock-board{min-width:max-content;padding:4px 0 8px;--clock-person:150px}
+.clock-row{display:grid;grid-template-columns:auto auto;align-items:stretch;border-bottom:1px solid #e6ece4}
+.clock-head{border-bottom:0}
+.clock-fixed{position:sticky;left:0;z-index:2;display:grid;grid-template-columns:var(--clock-person) auto 26px;column-gap:10px;align-items:start;padding:8px 6px 8px 0;background:var(--paper);box-shadow:6px 0 6px -6px #1d30200f}
+.clock-head .clock-fixed{padding:0 6px 2px 0;align-items:end}
+.clock-plot{padding:8px 0}.clock-head .clock-plot{padding:0 0 2px;align-self:end}
+.clock-person{display:grid;gap:2px;min-width:0}.clock-person strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clock-person small{font:10px var(--mono);color:var(--muted)}
+.clock-punch-head{display:grid}.clock-punch-head small{font:600 9px var(--mono);letter-spacing:.06em;color:var(--muted);padding-left:14px}
+.clock-punch text,.clock-punch-axis text,.clock-axis text{font:8px var(--mono);fill:#71836f}
+.clock-axis line{stroke:#c9d4c6}
+.clock-hours{position:relative;height:84px;width:24px}.clock-hours span{position:absolute;right:2px;transform:translateY(-1px);font:8px var(--mono);color:#71836f}
+.clock-head .clock-hours{height:16px}
+.clock-band{fill:#e7f1e6}
+.clock-offday{fill:#f6f2ea}
+.clock-grid{stroke:#dfe6dc;stroke-width:.6;stroke-dasharray:2 3}
+.clock-actogram,.clock-punch{display:block;background:#fff;border:1px solid #e3e9e1;border-radius:3px}
+.clock-dots rect{opacity:.85}
+.clock-empty{display:block;padding:30px 12px;font:11px var(--mono);color:var(--muted)}
+.clock-key{display:flex;flex-wrap:wrap;gap:6px 16px;font:10px var(--mono);color:var(--muted);align-items:center}.clock-key span{display:inline-flex;align-items:center;gap:6px}.clock-key i{display:inline-block;width:12px;height:10px;border-radius:2px}
+.clock-key-band{background:#e7f1e6;border:1px solid #cfe0cd}.clock-key-off{background:#f3ede1;border:1px solid #e3d8c3}.clock-key-dot{width:4px!important;height:4px!important;background:var(--ink)}
+.clock-key-note{font-style:italic}
+@media(max-width:720px){.clock-board{--clock-person:110px}}
