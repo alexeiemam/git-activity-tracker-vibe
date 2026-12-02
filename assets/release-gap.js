@@ -11,10 +11,10 @@
  * This is NOT a rating of people or performance. Line counts miss pairing,
  * reviews, binary work, and many other kinds of contribution.
  */
-import { dayNumber, dateAtDay, validDate } from './domain.js?v=personas-20261202-32';
-import { nonVersionChurn, temporalActivityByPerson, emptyTemporalDay, MAX_GAP_DISTRIBUTION_RELIEF, temporalOptions } from './temporal-activity.js?v=personas-20261202-32';
-import { scheduleById } from './working-patterns.js?v=personas-20261202-32';
-export { nonVersionChurn } from './temporal-activity.js?v=personas-20261202-32';
+import { dayNumber, dateAtDay, validDate } from './domain.js?v=personas-20261202-33';
+import { nonVersionChurn, temporalActivityByPerson, emptyTemporalDay, MAX_GAP_DISTRIBUTION_RELIEF, temporalOptions } from './temporal-activity.js?v=personas-20261202-33';
+import { scheduleById } from './working-patterns.js?v=personas-20261202-33';
+export { nonVersionChurn } from './temporal-activity.js?v=personas-20261202-33';
 
 export const GAP_HORIZONS = Object.freeze([30, 60, 90]);
 export const BUSY_DAY_THRESHOLDS = Object.freeze([2, 4, 6]);

@@ -6,8 +6,8 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-32';
-import {scheduleById} from './working-patterns.js?v=personas-20261202-32';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-33';
+import {scheduleById} from './working-patterns.js?v=personas-20261202-33';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -238,7 +238,7 @@ export function renderClockPulse(model, {colourOf=()=>'#1d5f86', esc=String, day
   const toggle=`<div class="segmented clock-fit" role="group" aria-label="Date axis">${[['fit','Fit'],['scroll','Scroll'],['zoom','Zoom']].map(([k,label])=>`<button type="button" class="segment ${k===key?'active':''}" data-action="clock-scale" data-clock-scale="${k}" aria-pressed="${k===key}">${label}</button>`).join('')}</div>`;
   const rows=model.rows.map(row=>{
     const colour=colourOf(row.id);
-    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day" title="Point at a commit, or a day\'s empty hours for the whole day; click to keep it open"':''}>${row.timed?actogram(row,model,colour,g):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
+    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><div class="clock-stats"><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div><div class="clock-readout" aria-live="polite"></div></div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day"':''}>${row.timed?actogram(row,model,colour,g):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
   }).join('');
   return `<div class="clock-board is-${key}" data-from="${esc(model.from)}" data-scale="${key}" data-day-width="${g.dayW}" data-hour-height="${g.hourH}"><div class="clock-row clock-head"><div class="clock-fixed"><span class="clock-person">${toggle}</span><span class="clock-punch-head"><small>TYPICAL WEEK</small>${punchAxis}</span><span class="clock-hours"></span></div><div class="clock-plot">${axis}</div></div>${rows}<span class="clock-hover" hidden></span><span class="clock-ring" hidden></span></div>`;
 }
@@ -279,6 +279,27 @@ export function clockStepDay(points, day, direction) {
   return best;
 }
 
+const shortDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const clock = minute => `${hh(Math.floor(minute/60))}:${hh(minute%60)}`;
+const fmt = n => Number(n||0).toLocaleString('en-GB');
+
+/**
+ * The quiet hover readout beside a person's name: the commit under the
+ * pointer (`commits` sharing that minute, the first described), or, with no
+ * commit picked, the day's count and first-to-last time from `dayPoints`.
+ */
+export function clockReadout({date, commits=[], dayPoints=[]}, esc=String) {
+  if(commits.length) {
+    const c=commits[0],more=commits.length>1?` <span class="clock-readout-more">+${commits.length-1} at this minute</span>`:'';
+    const files=c.files?.length??0;
+    return `<span class="clock-readout-when">${esc(clock(c.hour*60+(c.minute??0)))} · ${esc(shortDate(c.date))}</span><span class="clock-readout-subject">${esc(c.subject||'(No subject)')}${more}</span><span class="clock-readout-size"><b class="number-add">+${fmt(c.additions)}</b> <b class="number-del">−${fmt(c.deletions)}</b> · ${files} file${files===1?'':'s'}</span><span class="clock-readout-hint">Click for the day</span>`;
+  }
+  const minutes=dayPoints.map(p=>p.minute),ys=dayPoints.map(p=>p.y);
+  const first=minutes[ys.indexOf(Math.min(...ys))],last=minutes[ys.indexOf(Math.max(...ys))];
+  const n=dayPoints.length;
+  return `<span class="clock-readout-when">${esc(shortDate(date))}</span><span class="clock-readout-subject">${n} commit${n===1?'':'s'}${n>1?` · ${clock(first)}–${clock(last)}`:n?` · ${clock(first)}`:''}</span><span class="clock-readout-hint">Click for the day</span>`;
+}
+
 export function clockLegend() {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span><span><i class="clock-key-dot"></i>One commit, at its authored time</span><span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to pick it out within its day, or at a day's empty hours for the whole day. Click to keep it open; then ↑ ↓ step through commits and ← → through days.</p>`;
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span><span><i class="clock-key-dot"></i>One commit, at its authored time</span><span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
 }

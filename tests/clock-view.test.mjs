@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clockActivity, renderClockPulse, clockLegend, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
+import {clockActivity, renderClockPulse, clockLegend, clockReadout, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -168,5 +168,22 @@ test('picking finds the commit under the pointer, every commit at that spot, or 
   assert.equal(clockStepDay(points,9,1),null);
   const model=clockActivity({activity:[{...commit(1,'2026-03-02',9,0),hash:'h1'}]},[{id:1,displayName:'Ada'}],{from:'2026-03-01',to:'2026-03-03'},{workingDaysById});
   assert.equal(model.rows[0].points[0].hash,'h1','marks carry their commit');
-  assert.match(clockLegend(),/↑ ↓ step through commits/);
+  assert.match(clockLegend(),/↑ ↓ step through its commits/);
+});
+
+test('the hover readout describes the commit under the pointer, or else the day',()=>{
+  const c={hash:'a',date:'2026-11-13',hour:17,minute:5,subject:'improve <API> client',additions:33,deletions:58,files:[{},{}]};
+  const one=clockReadout({date:'2026-11-13',commits:[c]},s=>s.replace(/</g,'&lt;'));
+  assert.match(one,/17:05 · Fri, 13 Nov 2026|17:05 · Fri 13 Nov 2026/);
+  assert.match(one,/improve &lt;API> client/);
+  assert.match(one,/\+33<\/b> <b class="number-del">−58<\/b> · 2 files/);
+  assert.doesNotMatch(one,/at this minute/);
+  assert.match(clockReadout({date:'2026-11-13',commits:[c,{...c,hash:'b'}]}),/\+1 at this minute/);
+  const day=clockReadout({date:'2026-11-03',dayPoints:[{minute:1050,y:1050-240},{minute:90,y:90+1200},{minute:600,y:360}]});
+  assert.match(day,/3 commits · 10:00–01:30/,'a late night ends the day after midnight');
+  assert.match(day,/Click for the day/);
+  const model=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById});
+  const html=renderClockPulse(model,{});
+  assert.equal((html.match(/class="clock-readout"/g)||[]).length,3);
+  assert.doesNotMatch(html,/clock-plot[^>]*title=/,'no native tooltip flies up over the marks');
 });
