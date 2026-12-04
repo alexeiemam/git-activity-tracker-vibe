@@ -301,7 +301,8 @@ test('views sit with their subject: change evolution with releases, commit sizes
 test('People is one page in reading order, and every slot a view renders has a section to fill it',()=>{
  const html=renderPrimaryExplorer(index,ui({mode:'contributors'}));
  const order=[...html.matchAll(/id="(people-[a-z-]+)" tabindex="-1"|data-slot="([a-z]+)"/g)].map(m=>m[1]||m[2]);
- assert.deepEqual(order,['people-contribution','measure','stats','insight','ranking','table','sizes','people-over-time','trend','pulse','people-patterns','rhythm','people-portrait','people-delivery','people-together','people-focus','people-evolution','people-compare']);
+ assert.deepEqual(order,['people-contribution','measure','stats','insight','ranking','table','sizes','people-over-time','trend','pulse','people-patterns','people-worked-days','rhythm','people-portrait','people-delivery','people-together','people-focus','people-evolution','people-compare']);
+ assert.match(html,/id="people-worked-days"[\s\S]*data-action="open-time-of-day"/,'the table links through to each day in the Time of day view');
  assert.doesNotMatch(html,/data-action="primary-contributor-tab"/,'portrait sections are all shown; links jump between them');
  assert.match(html,/<nav class="primary-jump-links" aria-label="This portrait: jump to a section"><a href="#people-delivery" data-action="primary-jump"/);
  assert.match(html,/id="people-compare"[\s\S]*Person B[\s\S]*selected/,'Compare is shown with a second person already chosen');

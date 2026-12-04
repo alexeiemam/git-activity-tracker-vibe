@@ -1,13 +1,13 @@
 /** Accessible, bounded UI for the three primary evidence perspectives. */
-import { periodDigest, contributorPortrait, releaseDetails, releaseLandscape, windowOf, briefingText, shippedInWindow, shippedText, releaseFingerprints, releaseFootprints, codebaseCommits, personAreaTouches, areaPortrait, codebaseSignals, childOf, folderTrail, pathTouches, folderMap, fileCompanions, FILES_HERE } from './perspectives.js?v=personas-20261204-42';
-import { RELEASE_AGE_BUCKETS, RELEASE_SHAPES, fresherThan, shapeNote } from './release-latency.js?v=personas-20261204-42';
-import { FOOTPRINT_SHAPES, footprintNote, similarReleases, OTHER_FOLDERS } from './release-footprint.js?v=personas-20261204-42';
-import { makeIntensityScale, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261204-42';
-import { coReleasePatterns, coReleaseEvidence } from './co-release.js?v=personas-20261204-42';
-import { targetUrl } from './route-state.js?v=personas-20261204-42';
-import { markdownFrame } from './markdown.js?v=personas-20261204-42';
-import { workedDaysBalance, daysOffText } from './working-patterns.js?v=personas-20261204-42';
-import { deploymentOverviewPanel, deploymentReleasePanel, deploymentPeriodPanel, deploymentContributorPanel, deploymentExplorer, deploymentBriefing } from './deployment-view.js?v=personas-20261204-42';
+import { periodDigest, contributorPortrait, releaseDetails, releaseLandscape, windowOf, briefingText, shippedInWindow, shippedText, releaseFingerprints, releaseFootprints, codebaseCommits, personAreaTouches, areaPortrait, codebaseSignals, childOf, folderTrail, pathTouches, folderMap, fileCompanions, FILES_HERE } from './perspectives.js?v=personas-20261204-43';
+import { RELEASE_AGE_BUCKETS, RELEASE_SHAPES, fresherThan, shapeNote } from './release-latency.js?v=personas-20261204-43';
+import { FOOTPRINT_SHAPES, footprintNote, similarReleases, OTHER_FOLDERS } from './release-footprint.js?v=personas-20261204-43';
+import { makeIntensityScale, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261204-43';
+import { coReleasePatterns, coReleaseEvidence } from './co-release.js?v=personas-20261204-43';
+import { targetUrl } from './route-state.js?v=personas-20261204-43';
+import { markdownFrame } from './markdown.js?v=personas-20261204-43';
+import { workedDaysBalance, daysOffText } from './working-patterns.js?v=personas-20261204-43';
+import { deploymentOverviewPanel, deploymentReleasePanel, deploymentPeriodPanel, deploymentContributorPanel, deploymentExplorer, deploymentBriefing } from './deployment-view.js?v=personas-20261204-43';
 
 const e=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const n=new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
@@ -462,9 +462,9 @@ function peopleView(index,ui){
     ${slot('measure')}${slot('stats')}${slot('insight')}${slot('ranking')}${slot('table')}${slot('sizes')}
     ${sectionHeading('people-over-time','Over time','How each person\'s recorded activity moves through the scope.')}
     ${slot('trend')}${slot('pulse')}
-    ${sectionHeading('people-patterns','Working patterns','When in the week and the year work is recorded, and how steadily.')}
-    ${slot('rhythm')}
+    ${sectionHeading('people-patterns','Working patterns','How often work is recorded against each person\'s schedule, then when in the week and the year.')}
     ${workedDaysCard(index,ui)}
+    ${slot('rhythm')}
     ${sectionHeading('people-portrait','One person','A reconciled person\'s release portfolio, collaborators, focus and changing involvement.')}
     ${contributorView(index,ui)}`;
 }
@@ -492,7 +492,10 @@ function workedDaysCard(index,ui){
   const cell=t=>!t.measured?'<td class="is-unmeasured"><span>—</span><small>before their first or after their last commit</small></td>':`<td class="${t.balance>0?'is-above':t.balance<0?'is-below':'is-level'}"><span class="primary-worked-balance">${t.balance>0?'Above':t.balance<0?'Below':'Level'} ${signed(t.balance)}</span><strong>${f(t.worked)} <span class="primary-worked-of">of ${f(t.expected)}</span></strong><small>days with commits of working days available${t.offSchedule?` · ${f(t.offSchedule)} of them on days off`:''}</small><small title="Working days, less bank holidays on those days, less holiday entitlement for the part of the year covered">${f(t.scheduled)} working − ${f(t.bankHolidays)} bank − ${f(t.holidays)} holiday</small>${t.share<.999?`<small>${e(day(t.from))} – ${e(day(t.to))}</small>`:''}</td>`;
   const yearHead=y=>`<th>${y.year}</th>`;
   const table=`<div class="primary-table-wrap"><table class="primary-signal-table primary-worked-table"><thead><tr><th>Contributor</th><th>Working days · leave a year</th><th>Whole period</th>${model.years.map(yearHead).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${whoButton(index,r.id)}</th><td><span>${e(patternText(r.schedule.pattern))}</span><small>${f(r.leave.holidays)} holiday days a year</small><small>${e(daysOffText(r.leave))}</small></td>${cell({...r.total,share:r.total.from===model.from&&r.total.to===model.to?1:0})}${r.years.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`;
-  return card('Days with commits, beside working days',`<p class="primary-caveat"><strong>Not attendance, and not a performance measure.</strong> Git only records commits. Code review, meetings, pairing, design, support, incidents and unpushed work all look the same as a day off here, and people in those roles will always show few commit days. Use this to ask questions, never to answer them.</p><p class="primary-muted">Working days available are each person's working days in ${e(day(model.from))} – ${e(day(model.to))}, between their first and last recorded commit, less the bank holidays that land on those days and their holiday entitlement scaled to the part of each year covered. Days with commits are every date with an authored commit, including days off. <strong class="primary-worked-key is-above">Above</strong> and <strong class="primary-worked-key is-below">Below</strong> compare the two. Set working days and leave per identity under Identities.</p>${rows.length?table:empty('No authored work in these dates','Widen the scope\'s dates or people.')}`);
+  // The broad question opens Working patterns (how often, against each person's
+  // own schedule) before the rhythm explorer's detail (when in the week and year).
+  const timeOfDay=`<p class="primary-muted"><a href="#pulse-heading" class="primary-inline-link" data-action="open-time-of-day">See each day in the Time of day view ↑</a> — days off, leave and the quiet weeks behind a Below.</p>`;
+  return `<section class="report-section" id="people-worked-days" tabindex="-1" aria-labelledby="people-worked-days-heading"><div class="section-header"><div><h3 id="people-worked-days-heading">Days with commits, beside working days.</h3><p>How often each person committed, against their own working days, leave and bank holidays.</p></div></div><div class="report-card">${`<p class="primary-caveat"><strong>Not attendance, and not a performance measure.</strong> Git only records commits. Code review, meetings, pairing, design, support, incidents and unpushed work all look the same as a day off here, and people in those roles will always show few commit days. Use this to ask questions, never to answer them.</p><p class="primary-muted">Working days available are each person's working days in ${e(day(model.from))} – ${e(day(model.to))}, between their first and last recorded commit, less the bank holidays that land on those days and their holiday entitlement scaled to the part of each year covered. Days with commits are every date with an authored commit, including days off. <strong class="primary-worked-key is-above">Above</strong> and <strong class="primary-worked-key is-below">Below</strong> compare the two. Set working days and leave per identity under Identities.</p>${rows.length?table:empty('No authored work in these dates','Widen the scope\'s dates or people.')}${rows.length?timeOfDay:''}`}</div></section>`;
 }
 function contributorView(index,ui){
   const full={from:index.bounds.min,to:index.bounds.max};

@@ -285,7 +285,7 @@
 @media(max-width:385px){.rhythm-display-switch .segment{padding:6px 8px;font-size:9px}.rhythm-week-title{align-items:flex-start}.rhythm-kpi small{font-size:9px}}
 
 /* Across-years and seasonality: one source, three explicitly labelled scales. */
-.rhythm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid #dce4dc;background:#eef3ed;border-radius:11px;margin:2px 0 19px}
+.rhythm-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;border:1px solid #dce4dc;background:#eef3ed;border-radius:11px;margin:2px 0 19px}
 .rhythm-tab{background:transparent;border:1px solid transparent;border-radius:8px;padding:12px 14px;text-align:left;color:#44584a;font:600 13px var(--font);transition:background .15s,border-color .15s,box-shadow .15s}
 .rhythm-tab span{display:block;font:9px/1.9 var(--mono);letter-spacing:.1em;color:#758579}
 .rhythm-tab:hover{background:#f9fcf8}.rhythm-tab.is-active{background:#fff;border-color:#cddbd0;color:#1b5339;box-shadow:0 1px 4px #1e4c3010}.rhythm-tab.is-active span{color:#377757}

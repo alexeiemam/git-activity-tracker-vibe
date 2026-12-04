@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/app.css?v=personas-20261204-42">
+  <link rel="stylesheet" href="./assets/app.css?v=personas-20261204-43">
 </head>
 <body>
   <div class="page">
@@ -285,6 +285,7 @@ for item in sorted((x for x in rows if isinstance(x,dict)), key=lambda x:str(x.g
           <div id="rhythm-explorer" class="rhythm-explorer" aria-label="Detailed working rhythm explorer">
             <div class="rhythm-explorer-heading"><div><span class="eyebrow">THE RHYTHM EXPLORER</span><h4 id="rhythm-focus-name">A closer look at the week</h4><p id="rhythm-focus-caption">Choose whose rhythm to inspect. This does not change the global comparison.</p></div><div class="rhythm-focus-picker" id="rhythm-focus-picker" role="group" aria-label="Contributor to inspect within the global selection"></div></div>
             <nav class="rhythm-tabs primary-jump-links" aria-label="Working patterns: jump to a section">
+              <a href="#people-worked-days" class="rhythm-tab" data-action="primary-jump" data-target="people-worked-days">Days with commits <span>AGAINST SCHEDULE ↑</span></a>
               <a href="#rhythm-weekly-content" class="rhythm-tab" data-action="primary-jump" data-target="rhythm-weekly-content">Weekly patterns <span>DAY × HOUR</span></a>
               <a href="#season-year-content" class="rhythm-tab" data-action="primary-jump" data-target="season-year-content">Across years <span>EVOLUTION</span></a>
               <a href="#season-seasonal-content" class="rhythm-tab" data-action="primary-jump" data-target="season-seasonal-content">Seasonality <span>RECURRING SIGNALS</span></a>
@@ -356,6 +357,6 @@ for item in sorted((x for x in rows if isinstance(x,dict)), key=lambda x:str(x.g
     </section>
     <footer class="page-footer">git<span class="wordmark-light">signals</span> <span>Thoughtful comparisons from ordinary git history. Data stays in this browser.</span></footer>
   </div>
-  <script type="module" src="./assets/app.js?v=personas-20261204-42"></script>
+  <script type="module" src="./assets/app.js?v=personas-20261204-43"></script>
 </body>
 </html>
