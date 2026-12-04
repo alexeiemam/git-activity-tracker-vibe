@@ -6,7 +6,7 @@
  * later import or appended capture can still honour the user's mapping, and so
  * re-exporting never silently drops them.
  */
-import { normalizeLeave } from './working-patterns.js?v=personas-20261202-33';
+import { normalizeLeave } from './working-patterns.js?v=personas-20261204-34';
 
 export const IDENTITY_CONFIG_FORMAT = 'git-signals-identities';
 export const IDENTITY_CONFIG_VERSION = 1;

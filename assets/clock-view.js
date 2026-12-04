@@ -6,8 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261202-33';
-import {scheduleById} from './working-patterns.js?v=personas-20261202-33';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-34';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-34';
+import {intensityPosition,intensitySwatches,positiveColour} from './value-colour.js?v=personas-20261204-34';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -82,6 +83,36 @@ export function usualHours(points) {
  * a 7×24 punch card, the usual start and end lines, and plain shares for the
  * summary. Untimed commits are counted, never placed.
  */
+/** Lines added plus deleted, the day view's "Line churn", for one commit. */
+function commitLines(commit) {
+  if(Array.isArray(commit.files)&&commit.files.length) return commit.files.reduce((n,f)=>n+(Number(f.added)||0)+(Number(f.deleted)||0),0);
+  return (Number(commit.additions)||0)+(Number(commit.deletions)||0);
+}
+
+/** Commits that change no text lines (merges, binary files, empty commits): a neutral grey, not the faint "none" of a heatmap cell, which would vanish on white. */
+export const NO_LINES_COLOUR = '#a2aba4';
+/** Above this many commits the scale tops out at the 95th percentile: one vendored or generated commit would otherwise turn every other mark gold. */
+export const SIZE_CAP_MIN_COMMITS = 20;
+export const SIZE_CAP_PERCENTILE = .95;
+
+/**
+ * Commit size uses the day view's gold-to-plum ramp and its square-root-by-value
+ * mapping, over every commit on the board, so people can be compared. Its own
+ * range, though: one commit is not one day. Sizes past the cap share the top colour.
+ */
+export function commitSizeScale(model) {
+  const sizes=model.rows.flatMap(r=>r.points.map(p=>p.lines)).filter(n=>n>0).sort((a,b)=>a-b);
+  if(!sizes.length) return {minPositive:null,max:0,top:0,capped:false};
+  const top=sizes.at(-1);
+  const max=sizes.length>=SIZE_CAP_MIN_COMMITS?sizes[Math.min(sizes.length-1,Math.ceil(sizes.length*SIZE_CAP_PERCENTILE)-1)]:top;
+  return {minPositive:sizes[0],max,top,capped:max<top};
+}
+export const commitSizePosition = (lines, scale) => lines>0?(intensityPosition(Math.min(lines,scale.max),scale)??0):null;
+export function commitSizeColour(lines, scale) {
+  const at=commitSizePosition(lines,scale);
+  return at===null?NO_LINES_COLOUR:positiveColour(at);
+}
+
 export function clockActivity(index, contributors, {from,to}, {workingDaysById={}}={}) {
   if(!validDate(from)||!validDate(to)||from>to) return {from,to,days:0,rows:[]};
   const start=dayNumber(from),days=dayNumber(to)-start+1;
@@ -101,7 +132,7 @@ export function clockActivity(index, contributors, {from,to}, {workingDaysById={
       timed++;
       const y=sinceDayStart(minute),day=dayNumber(commit.date)-(minute<DAY_START?1:0);
       // A 01:00 commit on the first date belongs to the evening before the range: counted, not drawn.
-      if(day>=start)points.push({day:day-start,minute,y,hash:commit.hash});
+      if(day>=start)points.push({day:day-start,minute,y,hash:commit.hash,lines:commitLines(commit)});
       punch[weekdayOf(day)][Math.floor(y/60)]++;
       if(minute>=CLOCK_BAND.from&&minute<CLOCK_BAND.to)inBand++;
       if(!schedule.isWorkingDay(commit.date))offDay++;
@@ -189,7 +220,7 @@ export function daySpans(points) {
   return [...byDay.values()].filter(s=>s.n>1&&s.last>s.first).sort((a,b)=>a.day-b.day);
 }
 
-function actogram(row, model, colour, g) {
+function actogram(row, model, colour, g, sizes) {
   const width=model.days*g.dayW,height=24*g.hourH;
   // Runs of days off become one tinted rect each, not one per day, and only
   // outside the 09–17 band, so the band stays one unbroken reference line.
@@ -202,12 +233,16 @@ function actogram(row, model, colour, g) {
   const grid=hourMarks(g.hourH).grid.map(h=>`<line class="clock-grid${h===0?' is-midnight':''}" x1="0" x2="${width}" y1="${offsetHours(h)*g.hourH}" y2="${offsetHours(h)*g.hourH}"/>`).join('');
   // Marks stay legible when Fit packs many days into a pixel: they overlap and
   // darken instead of shrinking away.
-  const size=dotSize(g.dayW,g.hourH);
-  const dots=row.points.map(p=>`<rect x="${(p.day*g.dayW+g.dayW/2-size/2).toFixed(2)}" y="${(p.y/60*g.hourH-size/2).toFixed(1)}" width="${size}" height="${size}"/>`).join('');
+  // Colour is the commit's size. Zoom has room to grow the larger ones too (up
+  // to twice the side), drawn first so small commits stay on top; elsewhere
+  // every mark is one size and the larger ones are drawn last, so they show.
+  const size=dotSize(g.dayW,g.hourH),grow=g.hourH>=6;
+  const marks=row.points.map(p=>({p,at:commitSizePosition(p.lines,sizes)??0})).sort((a,b)=>grow?b.at-a.at:a.at-b.at);
+  const dots=marks.map(({p,at})=>{const s=+(grow?size*(1+at):size).toFixed(2);return `<rect x="${(p.day*g.dayW+g.dayW/2-s/2).toFixed(2)}" y="${(p.y/60*g.hourH-s/2).toFixed(1)}" width="${s}" height="${s}" fill="${commitSizeColour(p.lines,sizes)}"/>`;}).join('');
   const usual=usualDay(row.usual,g,colour);
   // A faint stroke per day from its first to its last commit: the real boundaries, under the marks.
   const spans=`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(g.hourH>=6?2:1.4,Math.max(.6,g.dayW*.45)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=xAt(s.day,g);return `<line x1="${x}" x2="${x}" y1="${yAt(s.first,g)}" y2="${yAt(s.last,g)}"/>`;}).join('')}</g>`;
-  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${usual.under}${grid}${spans}<g class="clock-dots" fill="${colour}">${dots}</g>${usual.over}</svg>`;
+  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${usual.under}${grid}${spans}<g class="clock-dots">${dots}</g>${usual.over}</svg>`;
 }
 
 function punchCard(row, colour) {
@@ -236,9 +271,10 @@ export function renderClockPulse(model, {colourOf=()=>'#1d5f86', esc=String, day
   const hours=`<div class="clock-hours" style="height:${24*g.hourH}px" aria-hidden="true">${hourMarks(g.hourH).labels.map(h=>`<span style="top:${offsetHours(h)*g.hourH}px">${hh(h)}</span>`).join('')}</div>`;
   const punchAxis=`<svg class="clock-punch-axis" width="${24*CELL_W+LABEL_W}" height="16" viewBox="${-LABEL_W} 0 ${24*CELL_W+LABEL_W} 16" aria-hidden="true">${[...[4,12,18,0].map(h=>[offsetHours(h),h]),[24,4]].map(([x,h])=>`<text x="${x*CELL_W}" y="12" text-anchor="middle">${hh(h)}</text>`).join('')}</svg>`;
   const toggle=`<div class="segmented clock-fit" role="group" aria-label="Date axis">${[['fit','Fit'],['scroll','Scroll'],['zoom','Zoom']].map(([k,label])=>`<button type="button" class="segment ${k===key?'active':''}" data-action="clock-scale" data-clock-scale="${k}" aria-pressed="${k===key}">${label}</button>`).join('')}</div>`;
+  const sizes=commitSizeScale(model);
   const rows=model.rows.map(row=>{
     const colour=colourOf(row.id);
-    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><div class="clock-stats"><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div><div class="clock-readout" aria-live="polite"></div></div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day"':''}>${row.timed?actogram(row,model,colour,g):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
+    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><div class="clock-stats"><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div><div class="clock-readout" aria-live="polite"></div></div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day"':''}>${row.timed?actogram(row,model,colour,g,sizes):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
   }).join('');
   return `<div class="clock-board is-${key}" data-from="${esc(model.from)}" data-scale="${key}" data-day-width="${g.dayW}" data-hour-height="${g.hourH}"><div class="clock-row clock-head"><div class="clock-fixed"><span class="clock-person">${toggle}</span><span class="clock-punch-head"><small>TYPICAL WEEK</small>${punchAxis}</span><span class="clock-hours"></span></div><div class="clock-plot">${axis}</div></div>${rows}<span class="clock-hover" hidden></span><span class="clock-ring" hidden></span></div>`;
 }
@@ -300,6 +336,14 @@ export function clockReadout({date, commits=[], dayPoints=[]}, esc=String) {
   return `<span class="clock-readout-when">${esc(shortDate(date))}</span><span class="clock-readout-subject">${n} commit${n===1?'':'s'}${n>1?` · ${clock(first)}–${clock(last)}`:n?` · ${clock(first)}`:''}</span><span class="clock-readout-hint">Click for the day</span>`;
 }
 
-export function clockLegend() {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span><span><i class="clock-key-dot"></i>One commit, at its authored time</span><span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
+/** The size key: grey for no lines, then the ramp's swatches from the smallest commit to the cap. */
+function sizeKey(scale) {
+  if(!scale?.minPositive) return `<span><i class="clock-key-dot" style="background:${NO_LINES_COLOUR}"></i>One commit, at its authored time</span>`;
+  const swatches=intensitySwatches(scale,6).slice(1).map(n=>`<i class="clock-key-size" style="background:${commitSizeColour(n,scale)}"></i>`).join('');
+  const range=scale.minPositive===scale.max?`${fmt(scale.max)} lines`:`${fmt(scale.minPositive)} → ${fmt(scale.max)}${scale.capped?'+':''} lines`;
+  return `<span class="clock-key-sizes" title="Colour is lines added plus deleted, the day view's Line churn, on its gold-to-plum scale (square root by value) but over single commits. ${scale.capped?`Commits above ${fmt(scale.max)} lines (the 95th percentile here; the largest is ${fmt(scale.top)}) share the top colour. `:''}Zoom also draws larger commits larger.">One commit, coloured by size: <i class="clock-key-size" style="background:${NO_LINES_COLOUR}"></i>0 <span class="clock-key-ramp">${swatches}</span>${range}</span>`;
+}
+
+export function clockLegend(model) {
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
 }

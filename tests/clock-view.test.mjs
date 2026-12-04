@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clockActivity, renderClockPulse, clockLegend, clockReadout, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
+import {commitSizeScale, commitSizeColour, NO_LINES_COLOUR, clockActivity, renderClockPulse, clockLegend, clockReadout, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -186,4 +186,24 @@ test('the hover readout describes the commit under the pointer, or else the day'
   const html=renderClockPulse(model,{});
   assert.equal((html.match(/class="clock-readout"/g)||[]).length,3);
   assert.doesNotMatch(html,/clock-plot[^>]*title=/,'no native tooltip flies up over the marks');
+});
+
+test('each mark is coloured by commit size on the day view ramp, with a cap so one huge commit cannot flatten the rest',()=>{
+  const sized=(lines,i)=>({groupId:1,date:`2026-03-${String(2+i%5).padStart(2,'0')}`,hour:10,minute:i%60,files:[{path:'a.js',added:lines,deleted:0}]});
+  const sizes=[0,1,...Array.from({length:30},(_,i)=>10+i*10),50000];
+  const model=clockActivity({activity:sizes.map(sized)},[{id:1,displayName:'Ada'}],{from:'2026-03-01',to:'2026-03-08'});
+  assert.deepEqual(model.rows[0].points.map(p=>p.lines).sort((a,b)=>a-b),[...sizes].sort((a,b)=>a-b));
+  const scale=commitSizeScale(model);
+  assert.equal(scale.minPositive,1);
+  assert.ok(scale.capped&&scale.max<50000&&scale.top===50000,'the top colour starts at the 95th percentile');
+  assert.equal(commitSizeColour(0,scale),NO_LINES_COLOUR);
+  assert.equal(commitSizeColour(50000,scale),commitSizeColour(scale.max,scale));
+  assert.notEqual(commitSizeColour(1,scale),commitSizeColour(scale.max,scale));
+  assert.notEqual(commitSizeColour(100,scale),commitSizeColour(200,scale),'ordinary commits still differ');
+  const scroll=renderClockPulse(model,{scale:'scroll'}),zoom=renderClockPulse(model,{scale:'zoom'});
+  const widths=html=>[...html.matchAll(/<g class="clock-dots">(.*?)<\/g>/g)].flatMap(m=>[...m[1].matchAll(/width="([\d.]+)"/g)].map(w=>+w[1]));
+  assert.equal(new Set(widths(scroll)).size,1,'Scroll keeps every mark one size');
+  assert.ok(Math.max(...widths(zoom))>Math.min(...widths(zoom))*1.8,'Zoom grows the larger commits');
+  assert.match(clockLegend(model),/coloured by size/);
+  assert.match(clockLegend(model),/\+ lines/);
 });
