@@ -11,10 +11,10 @@
  * Uses full-history, policy-filtered evidence. Selected date windows only
  * control what is displayed; they never remove the prior comparison period.
  */
-import { dayNumber, dateAtDay, validDate } from './domain.js?v=personas-20261204-38';
-import { nonVersionChurn, releaseContributionCredit } from './release-gap.js?v=personas-20261204-38';
-import { temporalActivityByPerson, emptyTemporalDay, temporalOptions } from './temporal-activity.js?v=personas-20261204-38';
-import { scheduleById, countAgainstSchedule } from './working-patterns.js?v=personas-20261204-38';
+import { dayNumber, dateAtDay, validDate } from './domain.js?v=personas-20261204-39';
+import { nonVersionChurn, releaseContributionCredit } from './release-gap.js?v=personas-20261204-39';
+import { temporalActivityByPerson, emptyTemporalDay, temporalOptions } from './temporal-activity.js?v=personas-20261204-39';
+import { scheduleById, countAgainstSchedule } from './working-patterns.js?v=personas-20261204-39';
 
 export const MOMENTUM_WINDOWS = Object.freeze([5,10,20]);
 export const DEFAULT_MOMENTUM_WINDOW = 10;

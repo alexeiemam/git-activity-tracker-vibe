@@ -6,9 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-38';
-import {scheduleById} from './working-patterns.js?v=personas-20261204-38';
-import {intensityPosition} from './value-colour.js?v=personas-20261204-38';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-39';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-39';
+import {intensityPosition} from './value-colour.js?v=personas-20261204-39';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -201,7 +201,7 @@ const pct = share => share==null?'—':`${Math.round(share*100)}%`;
 const hh = h => String(h).padStart(2,'0');
 const offsetHours = hour => sinceDayStart(hour*60)/60;
 /**
- * Hour lines and labels, with 04:00 at the top and midnight drawn solid.
+ * Hour lines and labels, with 04:00 at the top. Clock lines are dashed (midnight a little darker); solid lines belong to the person.
  * 09 and 17 are labelled where their reference lines are; no grid line sits
  * within an hour of them, so the two never read as ordinary grid.
  */
@@ -388,5 +388,5 @@ function sizeKey(scale) {
 }
 
 export function clockLegend(model) {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit (Scroll and Zoom)</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference (dashed lines are the clock; solid lines are the person)</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit (Scroll and Zoom)</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
 }
