@@ -6,9 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-35';
-import {scheduleById} from './working-patterns.js?v=personas-20261204-35';
-import {intensityPosition,intensitySwatches,positiveColour} from './value-colour.js?v=personas-20261204-35';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-36';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-36';
+import {intensityPosition} from './value-colour.js?v=personas-20261204-36';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -89,16 +89,24 @@ function commitLines(commit) {
   return (Number(commit.additions)||0)+(Number(commit.deletions)||0);
 }
 
-/** Commits that change no text lines (merges, binary files, empty commits): a neutral grey, not the faint "none" of a heatmap cell, which would vanish on white. */
-export const NO_LINES_COLOUR = '#a2aba4';
-/** Above this many commits the scale tops out at the 95th percentile: one vendored or generated commit would otherwise turn every other mark gold. */
+/** The one ink every mark in this view is drawn in; the person's own colour is only a swatch by their name. */
+export const CLOCK_INK = '#202924';
+/**
+ * Commit size is how dark the ink is, in four steps: light is small, dark is
+ * big. Hue on a 3px mark reads as a category, so size gets lightness only.
+ */
+export const SIZE_TONES = Object.freeze(['#b9c2bc','#86938b','#4f5d55','#202924']);
+/** Commits that change no text lines (merges, binary files, empty commits) are an open mark. */
+export const NO_LINES_TONE = '#ffffff';
+/** Above this many commits the scale tops out at the 95th percentile: one vendored or generated commit would otherwise make every other mark the lightest step. */
 export const SIZE_CAP_MIN_COMMITS = 20;
 export const SIZE_CAP_PERCENTILE = .95;
 
 /**
- * Commit size uses the day view's gold-to-plum ramp and its square-root-by-value
- * mapping, over every commit on the board, so people can be compared. Its own
- * range, though: one commit is not one day. Sizes past the cap share the top colour.
+ * Commit size: lines added plus deleted, the day view's "Line churn", mapped by
+ * square root of value like the day view, over every commit on the board so
+ * people can be compared. Its own range, though: one commit is not one day.
+ * Sizes past the cap share the darkest step.
  */
 export function commitSizeScale(model) {
   const sizes=model.rows.flatMap(r=>r.points.map(p=>p.lines)).filter(n=>n>0).sort((a,b)=>a-b);
@@ -108,9 +116,20 @@ export function commitSizeScale(model) {
   return {minPositive:sizes[0],max,top,capped:max<top};
 }
 export const commitSizePosition = (lines, scale) => lines>0?(intensityPosition(Math.min(lines,scale.max),scale)??0):null;
-export function commitSizeColour(lines, scale) {
+/** The step (0–3) for a commit's size, or null when it changes no lines. */
+export function commitSizeStep(lines, scale) {
   const at=commitSizePosition(lines,scale);
-  return at===null?NO_LINES_COLOUR:positiveColour(at);
+  return at===null?null:Math.min(SIZE_TONES.length-1,Math.floor(at*SIZE_TONES.length));
+}
+export function commitSizeColour(lines, scale) {
+  const step=commitSizeStep(lines,scale);
+  return step===null?NO_LINES_TONE:SIZE_TONES[step];
+}
+/** The smallest size in each step, for the key. */
+export function commitSizeBreaks(scale) {
+  if(!scale?.minPositive) return [];
+  const lo=Math.sqrt(scale.minPositive),hi=Math.sqrt(scale.max);
+  return SIZE_TONES.map((_,i)=>i?Math.ceil((lo+(hi-lo)*i/SIZE_TONES.length)**2):scale.minPositive);
 }
 
 export function clockActivity(index, contributors, {from,to}, {workingDaysById={}}={}) {
@@ -233,12 +252,12 @@ function actogram(row, model, colour, g, sizes) {
   const grid=hourMarks(g.hourH).grid.map(h=>`<line class="clock-grid${h===0?' is-midnight':''}" x1="0" x2="${width}" y1="${offsetHours(h)*g.hourH}" y2="${offsetHours(h)*g.hourH}"/>`).join('');
   // Marks stay legible when Fit packs many days into a pixel: they overlap and
   // darken instead of shrinking away.
-  // Colour is the commit's size. Zoom has room to grow the larger ones too (up
-  // to twice the side), drawn first so small commits stay on top; elsewhere
-  // every mark is one size and the larger ones are drawn last, so they show.
-  const size=dotSize(g.dayW,g.hourH),grow=g.hourH>=6;
-  const marks=row.points.map(p=>({p,at:commitSizePosition(p.lines,sizes)??0})).sort((a,b)=>grow?b.at-a.at:a.at-b.at);
-  const dots=marks.map(({p,at})=>{const s=+(grow?size*(1+at):size).toFixed(2);return `<rect x="${(p.day*g.dayW+g.dayW/2-s/2).toFixed(2)}" y="${(p.y/60*g.hourH-s/2).toFixed(1)}" width="${s}" height="${s}" fill="${commitSizeColour(p.lines,sizes)}"/>`;}).join('');
+  // Every commit is one circle of one size; how dark it is gives its size.
+  // Darker marks are drawn last, so where marks overlap the larger ones show.
+  // (Mark size is kept for counts, in the typical week.)
+  const r=(dotSize(g.dayW,g.hourH)/2).toFixed(2);
+  const marks=row.points.map(p=>({p,step:commitSizeStep(p.lines,sizes)})).sort((a,b)=>(a.step??-1)-(b.step??-1));
+  const dots=marks.map(({p,step})=>`<circle cx="${(p.day*g.dayW+g.dayW/2).toFixed(2)}" cy="${(p.y/60*g.hourH).toFixed(1)}" r="${r}"${step===null?' class="is-empty"':` fill="${SIZE_TONES[step]}"`}/>`).join('');
   const usual=usualDay(row.usual,g,colour);
   // A faint stroke per day from its first to its last commit: the real boundaries, under the marks.
   const spans=`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(g.hourH>=6?2:1.4,Math.max(.6,g.dayW*.45)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=xAt(s.day,g);return `<line x1="${x}" x2="${x}" y1="${yAt(s.first,g)}" y2="${yAt(s.last,g)}"/>`;}).join('')}</g>`;
@@ -256,7 +275,8 @@ function punchCard(row, colour) {
 }
 
 /**
- * The whole board. `colourOf(id)` gives each person's colour and `esc`
+ * The whole board. `colourOf(id)` gives each person's colour, shown only as
+ * a swatch by their name (the charts are all one ink), and `esc`
  * escapes text. Rows share one date axis; names and punch cards stay put
  * while the actograms scroll sideways. `scale` is scroll, fit or zoom; Fit
  * passes the `dayWidth` that fits the card.
@@ -273,8 +293,8 @@ export function renderClockPulse(model, {colourOf=()=>'#1d5f86', esc=String, day
   const toggle=`<div class="segmented clock-fit" role="group" aria-label="Date axis">${[['fit','Fit'],['scroll','Scroll'],['zoom','Zoom']].map(([k,label])=>`<button type="button" class="segment ${k===key?'active':''}" data-action="clock-scale" data-clock-scale="${k}" aria-pressed="${k===key}">${label}</button>`).join('')}</div>`;
   const sizes=commitSizeScale(model);
   const rows=model.rows.map(row=>{
-    const colour=colourOf(row.id);
-    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}">${esc(row.name)}</strong><div class="clock-stats"><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div><div class="clock-readout" aria-live="polite"></div></div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day"':''}>${row.timed?actogram(row,model,colour,g,sizes):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
+    const colour=CLOCK_INK,swatch=colourOf(row.id);
+    return `<div class="clock-row"><div class="clock-fixed"><div class="clock-person"><strong title="${esc(row.name)}"><i class="clock-swatch" style="background:${swatch}" aria-hidden="true"></i>${esc(row.name)}</strong><div class="clock-stats"><small>${pct(row.inBandShare)} in 09–17</small><small>${pct(row.offDayShare)} on days off</small>${row.untimed?`<small>${row.untimed} without a time</small>`:''}</div><div class="clock-readout" aria-live="polite"></div></div>${punchCard(row,colour)}${hours}</div><div class="clock-plot" data-person-id="${esc(row.id)}"${row.timed?' data-action="clock-day"':''}>${row.timed?actogram(row,model,colour,g,sizes):'<span class="clock-empty">No timed commits in these dates</span>'}</div></div>`;
   }).join('');
   return `<div class="clock-board is-${key}" data-from="${esc(model.from)}" data-scale="${key}" data-day-width="${g.dayW}" data-hour-height="${g.hourH}"><div class="clock-row clock-head"><div class="clock-fixed"><span class="clock-person">${toggle}</span><span class="clock-punch-head"><small>TYPICAL WEEK</small>${punchAxis}</span><span class="clock-hours"></span></div><div class="clock-plot">${axis}</div></div>${rows}<span class="clock-hover" hidden></span><span class="clock-ring" hidden></span></div>`;
 }
@@ -336,12 +356,13 @@ export function clockReadout({date, commits=[], dayPoints=[]}, esc=String) {
   return `<span class="clock-readout-when">${esc(shortDate(date))}</span><span class="clock-readout-subject">${n} commit${n===1?'':'s'}${n>1?` · ${clock(first)}–${clock(last)}`:n?` · ${clock(first)}`:''}</span><span class="clock-readout-hint">Click for the day</span>`;
 }
 
-/** The size key: grey for no lines, then the ramp's swatches from the smallest commit to the cap. */
+/** The size key: an open mark for no lines, then the four steps with the smallest size in each. */
 function sizeKey(scale) {
-  if(!scale?.minPositive) return `<span><i class="clock-key-dot" style="background:${NO_LINES_COLOUR}"></i>One commit, at its authored time</span>`;
-  const swatches=intensitySwatches(scale,6).slice(1).map(n=>`<i class="clock-key-size" style="background:${commitSizeColour(n,scale)}"></i>`).join('');
-  const range=scale.minPositive===scale.max?`${fmt(scale.max)} lines`:`${fmt(scale.minPositive)} → ${fmt(scale.max)}${scale.capped?'+':''} lines`;
-  return `<span class="clock-key-sizes" title="Colour is lines added plus deleted, the day view's Line churn, on its gold-to-plum scale (square root by value) but over single commits. ${scale.capped?`Commits above ${fmt(scale.max)} lines (the 95th percentile here; the largest is ${fmt(scale.top)}) share the top colour. `:''}Zoom also draws larger commits larger.">One commit, coloured by size: <i class="clock-key-size" style="background:${NO_LINES_COLOUR}"></i>0 <span class="clock-key-ramp">${swatches}</span>${range}</span>`;
+  const mark=(tone,cls='')=>`<i class="clock-key-mark${cls}"${tone?` style="background:${tone}"`:''}></i>`;
+  if(!scale?.minPositive) return `<span>${mark(SIZE_TONES[2])}One commit, at its authored time</span>`;
+  const breaks=commitSizeBreaks(scale);
+  const steps=SIZE_TONES.map((tone,i)=>`${mark(tone)}${fmt(breaks[i])}`).join(' ');
+  return `<span class="clock-key-sizes" title="Lines added plus deleted (the day view's Line churn), square root by value over every commit shown. ${scale.capped?`The darkest step starts below the 95th percentile, ${fmt(scale.max)} lines; the largest commit is ${fmt(scale.top)}. `:''}Each step is labelled with the smallest size in it.">One commit, darker when larger: ${mark('',' is-empty')}0 ${steps}+ lines</span>`;
 }
 
 export function clockLegend(model) {
