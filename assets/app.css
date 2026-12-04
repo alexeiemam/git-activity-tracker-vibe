@@ -1809,6 +1809,13 @@ a.rhythm-tab{text-decoration:none;color:inherit}
 .clock-board.is-zoom .clock-readout-subject{-webkit-line-clamp:5}
 .clock-readout-more{font:10px var(--mono);color:var(--muted)}
 .clock-readout-size{font:10px var(--mono);color:var(--muted)}.clock-readout-size b{font-weight:600}
+.clock-gaps line{stroke:#202924;stroke-opacity:.28;stroke-width:1;transition:stroke-opacity .12s}.clock-gaps text{font:8px var(--mono);fill:#79817c}
+.clock-gap{cursor:help;outline:none}.clock-gap-area{fill:#202924;fill-opacity:0;transition:fill-opacity .12s}
+.clock-gap.is-active line{stroke-opacity:.7}.clock-gap.is-active text{fill:var(--ink)}.clock-gap.is-active .clock-gap-area{fill-opacity:.035}
+.clock-gap.is-pinned line{stroke:var(--green);stroke-opacity:1;stroke-width:1.5}.clock-gap.is-pinned .clock-gap-area{fill:var(--green);fill-opacity:.05}
+.clock-gap:focus-visible .clock-gap-area{fill-opacity:.05;stroke:var(--green);stroke-width:1.5}
+.clock-key-gap{height:4px!important;border-top:1px solid #202924;opacity:.4;border-radius:0!important}
+.clock-readout-gap{font:10px/1.4 var(--mono);color:var(--muted)}
 .clock-readout-hint{font:9px var(--mono);color:#9aa79c;letter-spacing:.02em}
 @keyframes clock-readout-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.clock-readout{animation:none}.clock-hover{transition:none}}
+@media (prefers-reduced-motion:reduce){.clock-readout{animation:none}.clock-hover{transition:none}.clock-gaps line,.clock-gap-area{transition:none}}

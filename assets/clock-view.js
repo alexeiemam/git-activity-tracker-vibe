@@ -6,9 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-39';
-import {scheduleById} from './working-patterns.js?v=personas-20261204-39';
-import {intensityPosition} from './value-colour.js?v=personas-20261204-39';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-42';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-42';
+import {intensityPosition} from './value-colour.js?v=personas-20261204-42';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -174,8 +174,9 @@ export function clockActivity(index, contributors, {from,to}, {workingDaysById={
     }
     const offDays=[];
     for(let d=0;d<days;d++) if(!schedule.isWorkingDay(dateAtDay(start+d)))offDays.push(d);
+    const usual=usualHours(points,{offDays});
     return {id:c.id,name:c.displayName??c.name??String(c.id),points,punch,offDays,timed,untimed,
-      usual:usualHours(points,{offDays}),
+      usual,gaps:usualGaps(points,usual).map(g=>({...g,fromDate:dateAtDay(start+g.from),toDate:dateAtDay(start+g.to),silenceFromDate:g.silenceFrom===null?null:dateAtDay(start+g.silenceFrom),silenceToDate:g.silenceTo===null?null:dateAtDay(start+g.silenceTo)})),
       inBandShare:timed?inBand/timed:null,offDayShare:timed?offDay/timed:null};
   });
   return {from,to,days,rows};
@@ -225,6 +226,45 @@ function monthTicks(model, dayW) {
 }
 
 /** Unbroken runs of usual-hours samples, long enough to read as a trend. */
+/** A break this long or longer with no commits at all reads as "quiet"; shorter, it is "thin" activity. */
+export const QUIET_DAYS = 14;
+/**
+ * The breaks between drawn usual-day ribbons, and what is in them: the
+ * longest stretch with no commits that overlaps the break (`silence`, from
+ * `silenceFrom` to `silenceTo`, measured to the commits either side), the days with any commits and with two or more (the ones the
+ * ribbon counts). A break with a silence of QUIET_DAYS or more is `quiet`
+ * (time away from this repository); otherwise it is `thin` (commits, but too
+ * few days with two or more for a ribbon). Days are column indices.
+ */
+export function usualGaps(points, usual) {
+  const runs=usualRuns(usual),perDay=new Map();
+  for(const {day} of points)perDay.set(day,(perDay.get(day)||0)+1);
+  const days=[...perDay.keys()],first=Math.min(...days),last=Math.max(...days);
+  const gaps=[];
+  for(let i=0;i<runs.length-1;i++) {
+    const from=runs[i].at(-1).day+1,to=runs[i+1][0].day-1;
+    if(to<from)continue;
+    let active=0,counting=0,commits=0,silence=0,silenceFrom=null;
+    for(let d=from;d<=to;d++) {
+      const n=perDay.get(d)||0;
+      if(n){active++;commits+=n;if(n>1)counting++;continue;}
+      // A silence is measured from the last commit before it to the next one
+      // after, even past the break's edges: the ribbons reach into it, since
+      // each sample looks two weeks either side.
+      let a=d,b=d;
+      while(a-1>=first&&!perDay.get(a-1))a--;
+      while(b+1<=last&&!perDay.get(b+1))b++;
+      if(b-a+1>silence){silence=b-a+1;silenceFrom=a;}
+      d=Math.max(d,Math.min(b,to));
+    }
+    gaps.push({from,to,days:to-from+1,active,counting,commits,silence,silenceFrom,silenceTo:silenceFrom===null?null:silenceFrom+silence-1,kind:silence>=QUIET_DAYS?'quiet':'thin'});
+  }
+  return gaps;
+}
+const weeks = days => Math.max(1,Math.round(days/7));
+/** The short label drawn in a break. */
+export const gapLabel = gap => gap.kind==='quiet'?`${weeks(gap.silence)} wk quiet`:'thin';
+
 export function usualRuns(usual) {
   const runs=[];let run=[];
   for(const point of usual) {
@@ -280,10 +320,16 @@ function actogram(row, model, colour, g, sizes) {
   const marks=row.points.map(p=>({p,step:commitSizeStep(p.lines,sizes)})).sort((a,b)=>(a.step??-1)-(b.step??-1));
   const dots=marks.map(({p,step})=>`<circle cx="${(p.day*g.dayW+g.dayW/2).toFixed(2)}" cy="${(p.y/60*g.hourH).toFixed(1)}" r="${r}"${step===null?' class="is-empty"':` fill="${SIZE_TONES[step]}"`}/>`).join('');
   const usual=usualDay(row.usual,g,colour);
+  // Each break between ribbons gets a faint bracket at the top, and a label
+  // where it fits (8px mono is about 5px a character).
+  const gaps=`<g class="clock-gaps">${(row.gaps||[]).map((gap,i)=>{
+    const x0=gap.from*g.dayW,x1=(gap.to+1)*g.dayW,label=gapLabel(gap),fits=x1-x0>=label.length*5+6;
+    return `<g class="clock-gap" data-gap-index="${i}" tabindex="0" role="button" aria-label="${gapText(gap)}"><rect class="clock-gap-area" x="${x0.toFixed(2)}" y="0" width="${(x1-x0).toFixed(2)}" height="${height}"/><line x1="${(x0+1).toFixed(2)}" x2="${(x1-1).toFixed(2)}" y1="2.5" y2="2.5"/>${fits?`<text x="${((x0+x1)/2).toFixed(2)}" y="${g.hourH>=6?13:11}" text-anchor="middle">${label}</text>`:''}</g>`;
+  }).join('')}</g>`;
   // A faint stroke per day from its first to its last commit: the real boundaries, under the marks.
   // Thin, and left out where a day is under 1.5px: there they only add grey.
   const spans=g.dayW<1.5?'':`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(1,Math.max(.6,g.dayW*.35)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=xAt(s.day,g);return `<line x1="${x}" x2="${x}" y1="${yAt(s.first,g)}" y2="${yAt(s.last,g)}"/>`;}).join('')}</g>`;
-  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${usual.under}${grid}${band}${spans}<g class="clock-dots">${dots}</g>${usual.over}</svg>`;
+  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${usual.under}${grid}${band}${gaps}${spans}<g class="clock-dots">${dots}</g>${usual.over}</svg>`;
 }
 
 function punchCard(row, colour) {
@@ -358,6 +404,7 @@ export function clockStepDay(points, day, direction) {
 }
 
 const shortDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const shortDay = date => date?new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
 const clock = minute => `${hh(Math.floor(minute/60))}:${hh(minute%60)}`;
 const fmt = n => Number(n||0).toLocaleString('en-GB');
 
@@ -366,7 +413,16 @@ const fmt = n => Number(n||0).toLocaleString('en-GB');
  * pointer (`commits` sharing that minute, the first described), or, with no
  * commit picked, the day's count and first-to-last time from `dayPoints`.
  */
-export function clockReadout({date, commits=[], dayPoints=[]}, esc=String) {
+/** One line describing a ribbon break, as text (for labels) or markup (for the readout). */
+export function gapText(gap) {
+  if(!gap) return '';
+  return gap.kind==='quiet'
+    ?`Ribbon break: ${weeks(gap.silence)} week${weeks(gap.silence)===1?'':'s'} with no commits, ${shortDay(gap.silenceFromDate)} – ${shortDay(gap.silenceToDate)}`
+    :`Ribbon break: thin activity, ${gap.active} active day${gap.active===1?'':'s'} in ${weeks(gap.days)} week${weeks(gap.days)===1?'':'s'}, ${gap.counting} with two or more commits`;
+}
+export const gapReadout = gap => gap?`<span class="clock-readout-gap">${gapText(gap)}</span>`:'';
+
+export function clockReadout({date, commits=[], dayPoints=[], gap=null}, esc=String) {
   if(commits.length) {
     const c=commits[0],more=commits.length>1?` <span class="clock-readout-more">+${commits.length-1} at this minute</span>`:'';
     const files=c.files?.length??0;
@@ -375,7 +431,7 @@ export function clockReadout({date, commits=[], dayPoints=[]}, esc=String) {
   const minutes=dayPoints.map(p=>p.minute),ys=dayPoints.map(p=>p.y);
   const first=minutes[ys.indexOf(Math.min(...ys))],last=minutes[ys.indexOf(Math.max(...ys))];
   const n=dayPoints.length;
-  return `<span class="clock-readout-when">${esc(shortDate(date))}</span><span class="clock-readout-subject">${n} commit${n===1?'':'s'}${n>1?` · ${clock(first)}–${clock(last)}`:n?` · ${clock(first)}`:''}</span><span class="clock-readout-hint">Click for the day</span>`;
+  return `<span class="clock-readout-when">${esc(shortDate(date))}</span><span class="clock-readout-subject">${n} commit${n===1?'':'s'}${n>1?` · ${clock(first)}–${clock(last)}`:n?` · ${clock(first)}`:''}</span>${gapReadout(gap)}<span class="clock-readout-hint">Click for the day</span>`;
 }
 
 /** The size key: an open mark for no lines, then the four steps with the smallest size in each. */
@@ -388,5 +444,5 @@ function sizeKey(scale) {
 }
 
 export function clockLegend(model) {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference (dashed lines are the clock; solid lines are the person)</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit (Scroll and Zoom)</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference (dashed lines are the clock; solid lines are the person)</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit (Scroll and Zoom)</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span><i class="clock-key-gap"></i>Ribbon break: “quiet” is 2+ weeks with no commits; “thin” is commits on too few days</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day, or at a ribbon break for what it was (click to keep it). Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {commitSizeScale, commitSizeColour, commitSizeStep, NO_LINES_TONE, SIZE_TONES, clockActivity, renderClockPulse, clockLegend, clockReadout, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
+import {usualGaps, gapLabel, gapReadout, QUIET_DAYS, commitSizeScale, commitSizeColour, commitSizeStep, NO_LINES_TONE, SIZE_TONES, clockActivity, renderClockPulse, clockLegend, clockReadout, clockDayAt, clockPick, clockStepDay, clockScaleOf, dotSize, usualHours, usualRuns, daySpans, sinceDayStart, CLOCK_BAND, USUAL_MIN_DAYS, USUAL_MIN_RUN, DAY_START} from '../assets/clock-view.js';
 
 const commit=(groupId,date,hour,minute)=>({groupId,date,hour,minute,files:[]});
 const index={activity:[
@@ -241,4 +241,42 @@ test('days off can widen the usual day but never narrow it',()=>{
   const long=[...points,...offDays.flatMap(d=>[at(d,120),at(d,1100)])];
   const widened=usualHours(long,{offDays});
   assert.ok(widened.some((p,i)=>p.start!==null&&base[i].start!==null&&(p.early<base[i].early||p.late>base[i].late)),'long days off can widen it');
+});
+
+test('breaks between ribbons say whether they were quiet or thin',()=>{
+  const at=(day,y)=>({day,y,minute:(y+DAY_START)%1440});
+  const busy=(from,to)=>Array.from({length:to-from},(_,i)=>[at(from+i,300),at(from+i,780)]).flat();
+  // Ten busy weeks, five silent weeks, ten busy weeks.
+  const quiet=[...busy(0,70),...busy(105,175)];
+  const [gap]=usualGaps(quiet,usualHours(quiet));
+  assert.equal(gap.kind,'quiet');
+  assert.equal(gap.silence,35,'measured to the commits either side, not the ribbon ends');
+  assert.equal(gap.active,0);
+  assert.equal(gapLabel(gap),`${Math.round(gap.silence/7)} wk quiet`);
+  // The same, but one single-commit day a week through the middle: commits, never a silence of two weeks.
+  const thin=[...busy(0,70),...Array.from({length:5},(_,i)=>at(72+i*7,400)),...busy(105,175)];
+  const [sparse]=usualGaps(thin,usualHours(thin));
+  assert.equal(sparse.kind,'thin');
+  assert.ok(sparse.active>=3&&sparse.counting===0&&sparse.silence<QUIET_DAYS);
+  assert.equal(gapLabel(sparse),'thin');
+  assert.match(gapReadout(sparse),/thin activity, \d+ active days in \d+ weeks, 0 with two or more commits/);
+  assert.equal(gapReadout(null),'');
+  assert.deepEqual(usualGaps(busy(0,70),usualHours(busy(0,70))),[],'one unbroken ribbon has no breaks');
+});
+
+test('the model carries dated breaks; the board labels them and the day readout explains them',()=>{
+  const commit=(date,hour)=>({groupId:1,date,hour,minute:0,files:[]});
+  const days=(from,n)=>Array.from({length:n},(_,i)=>new Date(Date.parse(`${from}T12:00:00Z`)+i*864e5).toISOString().slice(0,10));
+  const activity=[...days('2026-01-01',70),...days('2026-04-15',70)].flatMap(d=>[commit(d,9),commit(d,17)]);
+  const model=clockActivity({activity},[{id:1,displayName:'Ada'}],{from:'2026-01-01',to:'2026-06-30'});
+  const [gap]=model.rows[0].gaps;
+  assert.equal(gap.kind,'quiet');
+  assert.ok(gap.silenceFromDate>='2026-03-11'&&gap.silenceToDate<'2026-04-15');
+  const html=renderClockPulse(model,{scale:'scroll'});
+  assert.match(html,/<g class="clock-gap" data-gap-index="0" tabindex="0" role="button" aria-label="Ribbon break: \d weeks with no commits, [^"]+"><rect class="clock-gap-area" [^>]*\/><line [^>]*\/><text [^>]*>\d wk quiet<\/text><\/g>/,'one focusable marker per break: area, bracket, label');
+  assert.match(clockReadout({date:'2026-03-20',dayPoints:[],gap},String),/Ribbon break: \d weeks with no commits, \d+ Mar 2026 – \d+ Apr 2026/);
+  const fit=renderClockPulse(model,{fit:true,dayWidth:.3});
+  assert.doesNotMatch(fit,/wk quiet<\/text>/,'no label where it does not fit');
+  assert.match(fit,/class="clock-gap" data-gap-index="0" tabindex="0"/,'the marker is still there to point at or focus');
+  assert.match(clockLegend(model),/Ribbon break/);
 });
