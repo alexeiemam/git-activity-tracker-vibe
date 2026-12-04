@@ -68,7 +68,9 @@ test('rendering produces ordinary anchors for release, contributor and deploymen
   assert.match(markup,/<a [^>]*href="\/index\.html\?view=contributors/);
   const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.doesNotMatch(page,/<a href="\?view=deployments" class="app-tab"/,'deployments is a view of Releases, not a tab');
-  assert.match(page,/data-action="local-copy-url"/,'copying a link lives in the app bar');
+  assert.doesNotMatch(page,/id="link-menu"|local-copy-url|Enable multi-tab links/,'the address bar is the link; no Links menu');
+  assert.match(page,/class="masthead-right">[^\n]*data-action="choose-import"[^\n]*id="keep-toggle" role="switch"/,'keeping the session sits beside Import/Export session');
+  assert.match(page,/id="kept-offer"[^>]*hidden[\s\S]*data-action="kept-continue"/,'a kept session is offered, not loaded silently');
   assert.match(markup,/dataset=local-123456789/);
 });
 

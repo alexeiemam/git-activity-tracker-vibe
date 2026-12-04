@@ -6,9 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-43';
-import {scheduleById} from './working-patterns.js?v=personas-20261204-43';
-import {intensityPosition} from './value-colour.js?v=personas-20261204-43';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-44';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-44';
+import {intensityPosition} from './value-colour.js?v=personas-20261204-44';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});

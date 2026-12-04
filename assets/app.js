@@ -3,39 +3,39 @@ import {
   periodForPreset, releaseDates, seriesForAnalysis, moveContributorIdentities,
   valueInMode, displayModeLabel, sum, seasonalityAnalysis, seasonalMonthValue,
   parseGitHistory, getHistoryDateBounds, withWeekAggregation,
-} from './domain.js?v=personas-20261204-43';
-import { generateDemoLog } from './demo-data.js?v=personas-20261204-43';
-import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261204-43';
-import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261204-43';
-import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261204-43';
-import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261204-43';
-import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261204-43';
-import { releaseScorecard } from './release-scorecard.js?v=personas-20261204-43';
-import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261204-43';
-import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261204-43';
-import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261204-43';
-import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261204-43';
-import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261204-43';
-import { clockActivity, renderClockPulse, clockLegend, clockReadout, gapReadout, clockPick, clockStepDay, clockScaleOf, CLOCK_SCALES, DAY_START } from './clock-view.js?v=personas-20261204-43';
-import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261204-43';
-import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261204-43';
-import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261204-43';
-import { buildStoryAnalysis } from './stories.js?v=personas-20261204-43';
-import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261204-43';
-import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261204-43';
-import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261204-43';
-import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261204-43';
-import { downloadFilename } from './download-names.js?v=personas-20261204-43';
-import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261204-43';
-import { buildDeploymentIndex } from './deployments.js?v=personas-20261204-43';
-import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261204-43';
-import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261204-43';
-import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261204-43';
-import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261204-43';
-import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261204-43';
-import { saveLocalHistory, readLocalHistory, deleteLocalHistory } from './local-history.js?v=personas-20261204-43';
-import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261204-43';
-import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261204-43';
+} from './domain.js?v=personas-20261204-44';
+import { generateDemoLog } from './demo-data.js?v=personas-20261204-44';
+import { impactAnalysis, applyReleaseMeasures, IMPACT_METRICS } from './impact.js?v=personas-20261204-44';
+import { releaseGapMatrix, DEFAULT_GAP_HORIZON, DEFAULT_BUSY_DAY, DEFAULT_RELEASE_LINES, GAP_HORIZONS, BUSY_DAY_THRESHOLDS, RELEASE_LINE_THRESHOLDS, DAILY_CHURN_THRESHOLDS, DEFAULT_DAILY_CHURN, ATTENTION_THRESHOLD } from './release-gap.js?v=personas-20261204-44';
+import { momentumMatrix, DEFAULT_MOMENTUM_WINDOW, MOMENTUM_WINDOWS, MOMENTUM_DIRECTION_THRESHOLD } from './momentum.js?v=personas-20261204-44';
+import { contributionLevelMatrix, DEFAULT_LEVEL_WINDOW, LEVEL_WINDOWS } from './contribution-level.js?v=personas-20261204-44';
+import { velocityStyle,velocityCellText,velocityLegend } from './absolute-velocity.js?v=personas-20261204-44';
+import { releaseScorecard } from './release-scorecard.js?v=personas-20261204-44';
+import { signatureMatrix, SIGNATURE_MODES, DEFAULT_SIGNATURE_MODE } from './contribution-signature.js?v=personas-20261204-44';
+import { renderContributionSignature, renderSignatureLegend, renderSignatureSummary, renderSignatureQuadrant, bindSignatureQuadrant } from './contribution-signature-view.js?v=personas-20261204-44';
+import { continuityMatrix, continuityReleaseColour, CONTINUITY_WINDOWS, DEFAULT_CONTINUITY_WINDOW } from './continuity.js?v=personas-20261204-44';
+import {WEEKDAY_LABELS,BANK_HOLIDAYS,scheduleById,normalizeWorkingDays,normalizeLeave,daysOffText,workingPatternLabel,missingDayColour,extraDayColour} from './working-patterns.js?v=personas-20261204-44';
+import { TEMPORAL_PERIODS, TEMPORAL_PERIOD_DEFAULT, TEMPORAL_CHURN_CAPS, TEMPORAL_CHURN_DEFAULT, MEANINGFUL_CHURN_THRESHOLDS, MEANINGFUL_CHURN_DEFAULT, MAX_GAP_DISTRIBUTION_RELIEF, temporalActivitySummary, temporalDay, emptyTemporalDay } from './temporal-activity.js?v=personas-20261204-44';
+import { clockActivity, renderClockPulse, clockLegend, clockReadout, gapReadout, clockPick, clockStepDay, clockScaleOf, CLOCK_SCALES, DAY_START } from './clock-view.js?v=personas-20261204-44';
+import { impactSelectMessage, impactSummary, impactTimeline, impactReleasePicker, impactReleaseDetail, impactReleaseMatrix, impactReleaseMatrixCsv, impactDurability, impactGithubStatus, impactIndividualProfiles } from './impact-view.js?v=personas-20261204-44';
+import { impactTimelineExtent, impactTimelineWindow, impactTimelineReveal, impactTimelineCustomRange, impactTimelineZoomWindow, impactTimelineShiftWindow, impactTimelineCentreWindow, impactTimelinePreferenceFor, impactReleasePosition } from './impact-window.js?v=personas-20261204-44';
+import { makeIntensityScale, intensityColour, intensityStyle, intensityLegend } from './value-colour.js?v=personas-20261204-44';
+import { buildStoryAnalysis } from './stories.js?v=personas-20261204-44';
+import { renderStoryExplorer, storyCopyText } from './story-view.js?v=personas-20261204-44';
+import { buildEvidenceIndex, windowOf } from './perspectives.js?v=personas-20261204-44';
+import { renderPrimaryExplorer, periodBriefingForUi, shippedTextForUi, scopeHeadline, readingGuide } from './perspective-view.js?v=personas-20261204-44';
+import { primaryDefaults, restorePrimaryState, primaryStateForExport } from './perspective-state.js?v=personas-20261204-44';
+import { downloadFilename } from './download-names.js?v=personas-20261204-44';
+import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261204-44';
+import { buildDeploymentIndex } from './deployments.js?v=personas-20261204-44';
+import { externalIdentities, reconcileProviderGroups, extendContributorGroups } from './external-identities.js?v=personas-20261204-44';
+import { mergeGitHistories, isCompleteRecapture, compactAdditionalCapture, hasImportableEvidence } from './history-merge.js?v=personas-20261204-44';
+import { reorderContributors, reorderLinkedIdentity, rebaseContributorId, contributorColourIndex, contributorKey } from './identity-order.js?v=personas-20261204-44';
+import { parseIdentityConfig, buildIdentityConfig, applyIdentityConfig, adoptReservedIdentities, sanitizeIdentityGroups, reserveFor } from './identity-config.js?v=personas-20261204-44';
+import { readRoute, routeFromState, applyRoute, routeUrl, targetUrl } from './route-state.js?v=personas-20261204-44';
+import { saveLocalHistory, readLocalHistory, clearLocalHistory, keptSession, setKeptSession } from './local-history.js?v=personas-20261204-44';
+import { buildMotionScenes, MOTION_WINDOWS, MOTION_STEPS, MOTION_TRAILS, MOTION_LABELS, MOTION_MODES, DEFAULT_MOTION_VIEWS } from './motion-explorer.js?v=personas-20261204-44';
+import { renderMotionExplorer, bindMotionExplorer } from './motion-view.js?v=personas-20261204-44';
 
 const COLORS = ['#13735a','#dd7853','#5379ba','#9170ac','#b88b3c','#3f9a9a','#c66887','#687e41','#c07648','#5376a0','#8c5c79','#508e65'];
 // The analysis worker owns the expensive import and release-DAG calculations.
@@ -53,7 +53,7 @@ function createAnalysisWorker() {
   if (workerFaulted || typeof Worker === 'undefined') return null;
   if (analysisWorker) return analysisWorker;
   try {
-    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261204-43', import.meta.url), {type:'module'});
+    analysisWorker = new Worker(new URL('./analysis-worker.js?v=personas-20261204-44', import.meta.url), {type:'module'});
     analysisWorker.onmessage = ({data}) => {
       const job = workerJobs.get(data.id);
       if (!job) return;
@@ -233,12 +233,12 @@ function currentRouteHref(){
 function syncBrowserRoute(){
   if(!perspectiveIndex||routeRestoring)return;
   const href=currentRouteHref();
-  const open=$('local-open-tab');if(open)open.href=href;
   if(href!==window.location.pathname+window.location.search){
     const method=routePushPending?'pushState':'replaceState';
     window.history[method]({gitSignals:true},'',href);
   }
   routePushPending=false;
+  scheduleKeep();
 }
 function applyBrowserRoute(){
   if(!perspectiveIndex)return;
@@ -265,23 +265,67 @@ function routeSection(route){
 }
 function takePendingJump(){if(pendingJump){const id=pendingJump;pendingJump=null;requestAnimationFrame(()=>jumpTo(id));}}
 function historyNotice(message){
-  const root=$('local-link-status');if(root)root.textContent=message;
+  keepStatus(message);
   if($('dashboard')?.hidden&&$('parse-error'))$('parse-error').textContent=message;
 }
-async function enableLocalLinks(){
-  if(!rawCommits.length){historyNotice('Import history and build the dashboard first.');return;}
-  const key=localDatasetId||crypto.randomUUID();
-  try {
-    await saveLocalHistory(key,sessionPayload());localDatasetId=key;
-    syncBrowserRoute();renderPrimary();setExperienceVisibility();
-    historyNotice('Saved only in this browser for 30 days. Links can now reopen in other tabs.');
-  }catch(error){historyNotice(`Local saving failed: ${error.message}. Current-tab history still works.`);}
+/**
+ * "Keep in this browser": while on, the open session is saved to IndexedDB and
+ * re-saved shortly after every change, so a reload, a new tab or a copied link
+ * reopens it. Off by default; turning it off deletes every stored copy.
+ */
+let keepTimer=null,keepLastKey=null,keepSaving=false;
+function keepStatus(message){setText('keep-status',message);}
+const keepLabel=()=>`${number.format(rawCommits.length)} commits · ${number.format(rawTags.length)} tags`;
+function scheduleKeep(delay=1200){
+  if(!$('keep-toggle')?.checked)return;
+  clearTimeout(keepTimer);keepTimer=setTimeout(saveKept,delay);
 }
-async function forgetLocalLinks(){
-  if(localDatasetId)await deleteLocalHistory(localDatasetId).catch(()=>{});
-  localDatasetId=null;syncBrowserRoute();renderPrimary();setExperienceVisibility();
-  historyNotice('Browser-local copy cleared. Saved links will require an imported session.');
+async function saveKept(){
+  keepTimer=null;
+  if(!$('keep-toggle')?.checked||keepSaving)return;
+  // Only a finished dashboard is a session worth keeping; an import or a
+  // render in flight would otherwise be saved half-built.
+  if(!rawCommits.length||$('dashboard').hidden||sessionTransferBusy||appendBusy)return;
+  const payload=sessionPayload();if(!payload)return;
+  const key=JSON.stringify({...payload,rawLog:activeRawLog.length,exportedAt:0});
+  if(key===keepLastKey&&localDatasetId)return;
+  keepSaving=true;
+  try{
+    const fresh=!localDatasetId;
+    // A newly loaded session replaces whatever this browser kept before.
+    if(fresh)await clearLocalHistory();
+    const id=localDatasetId||crypto.randomUUID();
+    await saveLocalHistory(id,payload);
+    localDatasetId=id;keepLastKey=key;
+    setKeptSession({id,savedAt:Date.now(),label:keepLabel()});
+    if(fresh){syncBrowserRoute();setExperienceVisibility();renderPrimary();}
+    keepStatus(`Saved ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
+  }catch(error){keepStatus(`Not saved: ${error.message}`);}
+  finally{keepSaving=false;}
 }
+async function setKeep(on){
+  const toggle=$('keep-toggle');if(toggle)toggle.checked=on;
+  if(on){keepLastKey=null;keepStatus('Saving…');await saveKept();return;}
+  clearTimeout(keepTimer);keepTimer=null;keepLastKey=null;
+  await clearLocalHistory().catch(()=>{});
+  setKeptSession(null);localDatasetId=null;
+  syncBrowserRoute();setExperienceVisibility();renderPrimary();
+  keepStatus('Removed from this browser');renderKeptOffer();
+}
+function renderKeptOffer(){
+  const offer=$('kept-offer'),kept=keptSession();if(!offer)return;
+  offer.hidden=!kept||!$('dashboard').hidden;
+  if(!kept)return;
+  const when=new Date(kept.savedAt);
+  setText('kept-offer-detail',`${kept.label||'Your last session'}, saved ${when.toLocaleDateString([], {day:'numeric',month:'short'})} at ${when.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. It stays in this browser only.`);
+}
+async function continueKept(){
+  const kept=keptSession();if(!kept)return renderKeptOffer();
+  const url=new URL(window.location.href);url.searchParams.set('dataset',kept.id);
+  window.history.replaceState({gitSignals:true},'',url.pathname+url.search);
+  await restoreFromLocalLink();
+}
+async function forgetKept(){await setKeep(false);}
 async function restoreFromLocalLink(){
   const id=readRoute(new URL(window.location.href)).dataset;
   if(!id)return;
@@ -289,11 +333,16 @@ async function restoreFromLocalLink(){
     const payload=await readLocalHistory(id);
     if(!payload){
       $('dashboard').hidden=true;$('source-details').open=true;
-      historyNotice('This link needs its original imported session, which is not available locally. Import the matching session JSON.');return;
+      if(keptSession()?.id===id)setKeptSession(null);
+      renderKeptOffer();
+      historyNotice('This link needs a session this browser no longer keeps. Open the matching session file.');return;
     }
     localDatasetId=id;
-    await restoreSessionPayload(payload,'saved browser history');
-    historyNotice('Reopened your locally saved history. Nothing was fetched from a server.');
+    // A stored copy means this browser was asked to keep the session.
+    if($('keep-toggle'))$('keep-toggle').checked=true;
+    if(!keptSession())setKeptSession({id,savedAt:Date.now(),label:null});
+    await restoreSessionPayload(payload,'this browser');
+    keepStatus('Reopened from this browser');
   }catch(error){historyNotice(`Could not reopen saved history: ${error.message}. Import a session file instead.`);}
 }
 function restorePrimary(scope){ primary=restorePrimaryState(scope,mergeGroups); }
@@ -775,7 +824,7 @@ async function analyse() {
   mergeGroups = makeMergeSuggestions();
   $('merge-step').hidden = false;
   $('dashboard').hidden = true;
-  $('export-btn').hidden = true;
+  $('export-btn').hidden = true;$('keep-switch').hidden = true;
   renderMergeUI();
   $('merge-step').scrollIntoView({ behavior:'smooth', block:'start' });
 }
@@ -887,11 +936,6 @@ async function appendActivity() {
   if(changes.statusChanged)notice+=' · Capture availability updated.';
   $('append-status').hidden=false;setText('append-status',notice);
   setText('append-error','');
-  // Update only a previously opt-in local copy. Never silently enable storage.
-  if(localDatasetId){
-    try {await saveLocalHistory(localDatasetId,sessionPayload());historyNotice('Updated the browser-local copy with the appended activity.');}
-    catch(error){historyNotice(`Activity added, but browser-local copy could not be updated: ${error.message}`);}
-  }
   await renderDashboard();
 }
 function loadDemo() {
@@ -1009,7 +1053,7 @@ function buildDashboard() {
   if ($('dashboard').hidden || !analysis || pendingImport) syncScopeAfterLoad();
   $('merge-step').hidden=true;
   $('dashboard').hidden=false;
-  $('export-btn').hidden=false;
+  $('export-btn').hidden=false;$('keep-switch').hidden=false;$('kept-offer').hidden=true;
   $('source-details').open=false;
   setText('source-status',`${number.format(rawCommits.length)} commits · ${number.format(rawTags.length)} tags · ${number.format(rawGithubReleases.length)} GitHub Releases · ${number.format(rawHerokuReleases.length)} Heroku events · identities reviewed`);
   $('contributor-search').value='';
@@ -2956,9 +3000,6 @@ function setExperienceVisibility() {
     }else button.setAttribute('aria-pressed',String(active));
   }
   $('reading-guide-body').innerHTML=readingGuide(perspectiveIndex,tab);
-  const saved=$('local-link-toggle');
-  if(saved)saved.textContent=localDatasetId?'Update saved history for other tabs':'Enable multi-tab links';
-  const forget=$('local-link-clear');if(forget)forget.hidden=!localDatasetId;
 }
 function renderStories() {
   if(!storyModel)return;
@@ -3143,8 +3184,8 @@ async function renderDashboard() {
     renderPrimary();
     await ensureEvidenceRendered(run,generation);
     if(run===renderGeneration){syncImpact();takePendingJump();}
-    if(run===renderGeneration)finishProgress(generation,null,'Repository ready',
-      'Tag-defined releases and authored activity are ready to explore.');
+    if(run===renderGeneration){finishProgress(generation,null,'Repository ready',
+      'Tag-defined releases and authored activity are ready to explore.');scheduleKeep();}
   }catch(error){
     if(run!==renderGeneration)return;
     console.error('Git analysis failed',error);
@@ -3342,13 +3383,8 @@ const ACTIONS={
     $('scope-bar').scrollIntoView({behavior:'smooth',block:'start'});
   },
   'primary-nav':(_e,t)=>goPrimary(t.dataset.to),
-  'local-link-enable':()=>enableLocalLinks(),
-  'local-link-clear':()=>forgetLocalLinks(),
-  'local-copy-url':()=>{
-    const value=window.location.href;
-    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>historyNotice(localDatasetId?'Link copied. It opens here and in other tabs on this browser.':'Link copied. Another tab requires a session import unless you enable multi-tab links.')).catch(()=>historyNotice('Select and copy the address from your browser.'));
-    else historyNotice('Select and copy the address from your browser.');
-  },
+  'kept-continue':()=>continueKept(),
+  'kept-forget':()=>forgetKept(),
   'deployment-open':(_e,t)=>{const entry=perspectiveIndex?.deployments?.events.find(e=>e.id===t.dataset.deploymentId);if(!entry)return;
     goPrimary('deployments',{deploymentFocus:entry.id,deploymentEnv:'all',deploymentYear:'all',deploymentPage:0},{scroll:false});
     $('deployment-inspector')?.scrollIntoView({behavior:'smooth',block:'start'});},
@@ -3606,6 +3642,7 @@ function handleDocumentClick(event) {
 }
 function handleDocumentChange(event) {
   const t=event.target;
+  if(t.id==='keep-toggle')return setKeep(t.checked);
   if(t.dataset?.leaveField)return updateLeave(t);
   if(t.dataset.mergeName!==undefined) {
     const group=mergeGroups[Number(t.dataset.mergeName)];
@@ -3723,6 +3760,11 @@ function init() {
   });
   document.addEventListener('change',handleDocumentChange);
   document.addEventListener('input',handleDocumentInput);
+  // Most edits end in a click or a change; the save is debounced and skipped
+  // when nothing kept would differ, and flushed when the tab is hidden.
+  document.addEventListener('click',()=>scheduleKeep());
+  document.addEventListener('change',()=>scheduleKeep());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&keepTimer){clearTimeout(keepTimer);saveKept();}});
   $('rhythm-explorer').addEventListener('pointerover',event=>{
     if (rhythmPinned) return;
     const target=event.target.closest('[data-rhythm-interactive]');
@@ -3826,4 +3868,6 @@ function init() {
   });
 }
 init();
+if($('keep-toggle'))$('keep-toggle').checked=Boolean(keptSession());
+renderKeptOffer();
 restoreFromLocalLink();

@@ -156,7 +156,8 @@ test('the shipped dashboard exposes incremental import independently of identity
   assert.match(html,/id="append-activity-btn"/);
   assert.match(app,/'append-activity':\(\)=>appendActivity\(\)/);
   assert.match(app,/extendContributorGroups\(mergeGroups,identityMeta/);
-  assert.match(app,/if\(localDatasetId\)\{[\s\S]*saveLocalHistory\(localDatasetId,sessionPayload\(\)\)/);
+  // Appended activity re-renders, and a finished render re-saves a kept session.
+  assert.match(app,/'Tag-defined releases and authored activity are ready to explore\.'\);scheduleKeep\(\);\}/);
   assert.match(app,/importRevision\+\+;computedKey=null;computedResult=null;/);
 });
 

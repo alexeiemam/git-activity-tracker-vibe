@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/app.css?v=personas-20261204-43">
+  <link rel="stylesheet" href="./assets/app.css?v=personas-20261204-44">
 </head>
 <body>
   <div class="page">
     <header class="masthead">
       <a href="#top" class="wordmark" aria-label="git:signals home"><span class="mark">g<span class="mark-dot">:</span></span><span>git<span class="wordmark-light">signals</span></span></a>
-      <div class="masthead-right"><span class="eyebrow">REPOSITORY INTELLIGENCE / LOCAL-ONLY ANALYSIS</span><button id="export-btn" type="button" data-action="export" class="button outline" title="Download a compressed .json.gz session (or JSON on older browsers)" hidden>Export session <span aria-hidden="true">↗</span></button><button type="button" data-action="choose-import" class="button outline" title="Import a .json.gz or existing .json session">Import session <span aria-hidden="true">↗</span></button><input id="file-import-input" type="file" accept=".json,.json.gz,.gz,application/json,application/gzip,application/x-gzip" hidden></div>
+      <div class="masthead-right"><span class="eyebrow">REPOSITORY INTELLIGENCE / LOCAL-ONLY ANALYSIS</span><button id="export-btn" type="button" data-action="export" class="button outline" title="Download a compressed .json.gz session (or JSON on older browsers)" hidden>Export session <span aria-hidden="true">↗</span></button><button type="button" data-action="choose-import" class="button outline" title="Import a .json.gz or existing .json session">Import session <span aria-hidden="true">↗</span></button><input id="file-import-input" type="file" accept=".json,.json.gz,.gz,application/json,application/gzip,application/x-gzip" hidden><label id="keep-switch" class="keep-switch" title="Saves this session in this browser only (IndexedDB), and again after each change, so a reload, a new tab or a copied link reopens it. Nothing is uploaded. Kept for 30 days after your last change. Turning this off deletes the copy." hidden><input type="checkbox" id="keep-toggle" role="switch"><span class="keep-track" aria-hidden="true"></span><span>Keep in this browser</span><small id="keep-status" class="keep-status"></small></label></div>
     </header>
 
     <aside id="work-progress" class="work-progress" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -37,6 +37,7 @@
       <details id="source-details" open>
         <summary><span class="source-heading"><span class="step-dot">01</span> <strong id="source-title">Load repository history</strong> <span class="subtle" id="source-status">Paste git log output, or try the demo.</span></span><span class="summary-chevron" aria-hidden="true">⌄</span></summary>
         <div class="source-content">
+          <div id="kept-offer" class="kept-offer" hidden><div><strong>Continue where you left off</strong><p id="kept-offer-detail"></p></div><button type="button" data-action="kept-continue" class="button primary">Continue saved session</button><button type="button" data-action="kept-forget" class="text-button">Forget it</button></div>
           <div class="source-paths" role="group" aria-label="Ways to start">
             <div><strong>Someone sent you a session file?</strong><p>Open the <code>.json.gz</code> file they shared. Nothing is uploaded.</p><button type="button" data-action="choose-import" class="button primary">Open a session file</button></div>
             <div><strong>Just looking around?</strong><p>Explore a made-up team's three years of releases.</p><button type="button" data-action="load-demo" class="button soft">Explore the demo</button></div>
@@ -213,14 +214,6 @@ for item in sorted((x for x in rows if isinstance(x,dict)), key=lambda x:str(x.g
           <button type="button" id="add-activity-toggle" data-action="toggle-add-activity" class="app-bar-button" aria-expanded="false" aria-controls="append-history-panel">+ Add activity</button>
           <button type="button" data-action="review-identities" class="app-bar-button">Identities</button>
           <button type="button" data-action="print-view" class="app-bar-button" title="Print this view, or choose Save as PDF in the print dialog">Print / PDF</button>
-          <details class="app-menu" id="link-menu">
-            <summary class="app-bar-button">Links</summary>
-            <div class="app-menu-panel local-link-tools" aria-label="Browser navigation and local links">
-              <p><strong>Browser navigation is enabled.</strong> Use Back/Forward, copy a link or Cmd/Ctrl-click a release or contributor. URLs contain only identifiers, not repository data.</p>
-              <div class="local-link-controls"><button type="button" data-action="local-copy-url" class="button outline">Copy page link</button><a id="local-open-tab" class="button outline" href="./index.html" target="_blank" rel="noopener">Open in a new tab</a><button type="button" data-action="local-link-enable" id="local-link-toggle" class="button soft">Enable multi-tab links</button><button type="button" data-action="local-link-clear" id="local-link-clear" class="button outline" hidden>Forget local copy</button></div>
-              <p id="local-link-status" class="local-link-note" role="status" aria-live="polite">To reopen a view in another tab, opt in to saving this imported session in your browser. No upload occurs. Stored copies expire after 30 days and can be removed here.</p>
-            </div>
-          </details>
         </div>
       </header>
       <p id="append-status" class="append-activity-status" role="status" aria-live="polite" hidden></p>
@@ -357,6 +350,6 @@ for item in sorted((x for x in rows if isinstance(x,dict)), key=lambda x:str(x.g
     </section>
     <footer class="page-footer">git<span class="wordmark-light">signals</span> <span>Thoughtful comparisons from ordinary git history. Data stays in this browser.</span></footer>
   </div>
-  <script type="module" src="./assets/app.js?v=personas-20261204-43"></script>
+  <script type="module" src="./assets/app.js?v=personas-20261204-44"></script>
 </body>
 </html>
