@@ -211,3 +211,34 @@ test('each mark is one ink, darker for a larger commit, with a cap so one huge c
   assert.match(legend,/darker when larger/);
   assert.match(legend,/\+ lines/);
 });
+
+test('09–17 is two lines, not a fill, so the usual-day ribbon is the only filled area; Fit leaves out the day strokes',()=>{
+  const model=clockActivity(index,people,{from:'2026-03-01',to:'2026-03-08'},{workingDaysById});
+  const html=renderClockPulse(model,{scale:'zoom'});
+  assert.doesNotMatch(html,/<rect class="clock-band"/);
+  assert.equal((html.match(/<g class="clock-band"><line [^>]*\/><line [^>]*\/><\/g>/g)||[]).length,5,'two timelines (people with commits) and three typical weeks');
+  for(const w of html.matchAll(/class="clock-spans"[^>]*stroke-width="([\d.]+)"/g)) assert.ok(+w[1]<=1,'day strokes stay thin in Zoom');
+  assert.doesNotMatch(renderClockPulse(model,{fit:true,dayWidth:1}),/class="clock-spans"/);
+  assert.match(renderClockPulse(model,{scale:'scroll'}),/class="clock-spans"/);
+});
+
+test('days off can widen the usual day but never narrow it',()=>{
+  const at=(day,y)=>({day,y,minute:(y+DAY_START)%1440});
+  const points=[],offDays=[];
+  for(let day=0;day<56;day++) {
+    if(day%7>=3){offDays.push(day);continue;} // more days off than working days, so they could move a median
+    points.push(at(day,300),at(day,780)); // 09:00–17:00 on working days
+  }
+  const base=usualHours(points,{offDays});
+  // A short midday fix on each day off would pull the medians in if it counted.
+  const short=[...points,...offDays.flatMap(d=>[at(d,480),at(d,510)])];
+  const narrowed=usualHours(short,{offDays});
+  const mid=i=>[base[i],narrowed[i]];
+  for(let i=1;i<base.length-1;i++){const [b,n]=mid(i);if(b.start===null)continue;
+    assert.ok(n.start<=b.start&&n.end>=b.end&&n.early<=b.early&&n.late>=b.late,'a short day off does not narrow the usual day');}
+  assert.ok(usualHours(short).some((p,i)=>p.start!==null&&base[i].start!==null&&p.start>base[i].start),'without the schedule, the short days would have narrowed it');
+  // A long day off session widens it.
+  const long=[...points,...offDays.flatMap(d=>[at(d,120),at(d,1100)])];
+  const widened=usualHours(long,{offDays});
+  assert.ok(widened.some((p,i)=>p.start!==null&&base[i].start!==null&&(p.early<base[i].early||p.late>base[i].late)),'long days off can widen it');
+});

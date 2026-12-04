@@ -1,11 +1,11 @@
 /** CPU-heavy Git parsing and evidence aggregation stays off the UI thread. */
-import { parseGitHistory, buildAnalysis, getHistoryDateBounds } from './domain.js?v=personas-20261204-36';
-import { mergeGitHistories, isCompleteRecapture, hasImportableEvidence } from './history-merge.js?v=personas-20261204-36';
-import { impactAnalysis, applyReleaseMeasures } from './impact.js?v=personas-20261204-36';
-import { buildStoryAnalysis } from './stories.js?v=personas-20261204-36';
-import { buildEvidenceIndex } from './perspectives.js?v=personas-20261204-36';
-import { buildDeploymentIndex } from './deployments.js?v=personas-20261204-36';
-import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261204-36';
+import { parseGitHistory, buildAnalysis, getHistoryDateBounds } from './domain.js?v=personas-20261204-38';
+import { mergeGitHistories, isCompleteRecapture, hasImportableEvidence } from './history-merge.js?v=personas-20261204-38';
+import { impactAnalysis, applyReleaseMeasures } from './impact.js?v=personas-20261204-38';
+import { buildStoryAnalysis } from './stories.js?v=personas-20261204-38';
+import { buildEvidenceIndex } from './perspectives.js?v=personas-20261204-38';
+import { buildDeploymentIndex } from './deployments.js?v=personas-20261204-38';
+import { encodeSessionArchive, decodeSessionArchive } from './session-archive.js?v=personas-20261204-38';
 
 let history = null;
 let cachedPrimary = null, cachedPrimaryKey = null;

@@ -6,9 +6,9 @@
  * These are authored-commit clocks in each author's own time zone. They show
  * when changes were recorded, not hours worked, availability or effort.
  */
-import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-36';
-import {scheduleById} from './working-patterns.js?v=personas-20261204-36';
-import {intensityPosition} from './value-colour.js?v=personas-20261204-36';
+import {dayNumber,dateAtDay,validDate} from './domain.js?v=personas-20261204-38';
+import {scheduleById} from './working-patterns.js?v=personas-20261204-38';
+import {intensityPosition} from './value-colour.js?v=personas-20261204-38';
 
 /** The reference band shaded on both charts: 09:00–17:00. */
 export const CLOCK_BAND = Object.freeze({from:9*60,to:17*60});
@@ -48,8 +48,21 @@ const clockAt = y => (y+DAY_START)%1440;
  * earlier quarter of first commits and later quarter of last commits
  * (`early`, `late`) for the longer days. Positions are `y`, minutes since the
  * 04:00 day start. A sample is null where too few days in its window say.
+ *
+ * `offDays` are columns that are not working days in the person's schedule.
+ * Work on them can widen the usual day but never narrow it: the boundaries
+ * come from working days, and a boundary computed with the off days as well
+ * replaces one only where it is earlier (start, early) or later (end, late).
+ * A short Saturday fix therefore cannot pull the line in. Where a window has
+ * too few working days to say anything, all its days are used.
  */
-export function usualHours(points) {
+function spanStats(spans) {
+  const firsts=spans.map(s=>s.first),lasts=spans.map(s=>s.last);
+  return {start:median(firsts),end:median(lasts),early:quantile(firsts,.25),late:quantile(lasts,.75)};
+}
+
+export function usualHours(points, {offDays=[]}={}) {
+  const off=new Set(offDays);
   const byDay=new Map();
   for(const {day,y} of points) {
     const span=byDay.get(day);
@@ -63,8 +76,11 @@ export function usualHours(points) {
   for(let day=days[0];day<=days.at(-1);day+=USUAL_STEP_DAYS) {
     const window=days.filter(d=>d>=day-half&&d<day+half);
     if(window.length<USUAL_MIN_DAYS){samples.push({day,start:null,end:null,early:null,late:null});continue;}
-    const firsts=window.map(d=>byDay.get(d).first),lasts=window.map(d=>byDay.get(d).last);
-    samples.push({day,start:median(firsts),end:median(lasts),early:quantile(firsts,.25),late:quantile(lasts,.75)});
+    const working=window.filter(d=>!off.has(d));
+    const all=spanStats(window.map(d=>byDay.get(d)));
+    if(working.length<USUAL_MIN_DAYS||working.length===window.length){samples.push({day,...all});continue;}
+    const base=spanStats(working.map(d=>byDay.get(d)));
+    samples.push({day,start:Math.min(base.start,all.start),early:Math.min(base.early,all.early),end:Math.max(base.end,all.end),late:Math.max(base.late,all.late)});
   }
   // Each sample is averaged with its neighbours, within an unbroken run, so the line reads as a trend, not a scribble.
   const smooth=key=>samples.map((p,i)=>{
@@ -159,7 +175,7 @@ export function clockActivity(index, contributors, {from,to}, {workingDaysById={
     const offDays=[];
     for(let d=0;d<days;d++) if(!schedule.isWorkingDay(dateAtDay(start+d)))offDays.push(d);
     return {id:c.id,name:c.displayName??c.name??String(c.id),points,punch,offDays,timed,untimed,
-      usual:usualHours(points),
+      usual:usualHours(points,{offDays}),
       inBandShare:timed?inBand/timed:null,offDayShare:timed?offDay/timed:null};
   });
   return {from,to,days,rows};
@@ -184,10 +200,14 @@ const CELL_W=7, CELL_H=12, LABEL_W=20;
 const pct = share => share==null?'—':`${Math.round(share*100)}%`;
 const hh = h => String(h).padStart(2,'0');
 const offsetHours = hour => sinceDayStart(hour*60)/60;
-/** Hour lines and labels, with 04:00 at the top and midnight drawn solid. */
+/**
+ * Hour lines and labels, with 04:00 at the top and midnight drawn solid.
+ * 09 and 17 are labelled where their reference lines are; no grid line sits
+ * within an hour of them, so the two never read as ordinary grid.
+ */
 const hourMarks = hourH => hourH>=6
-  ? {grid:[8,12,16,20,0],labels:[4,8,12,16,20,0]}
-  : {grid:[12,18,0],labels:[4,12,18,0]};
+  ? {grid:[13,21,0],labels:[4,9,13,17,21,0]}
+  : {grid:[13,0],labels:[4,9,17,0]};
 
 /** Months along the date axis; at narrow widths only every second, third or sixth month is named. */
 function monthTicks(model, dayW) {
@@ -241,14 +261,15 @@ export function daySpans(points) {
 
 function actogram(row, model, colour, g, sizes) {
   const width=model.days*g.dayW,height=24*g.hourH;
-  // Runs of days off become one tinted rect each, not one per day, and only
-  // outside the 09–17 band, so the band stays one unbroken reference line.
-  // At Fit widths a day is under a pixel and the tint only reads as hatching.
+  // Runs of days off become one tinted column each, not one per day. At Fit
+  // widths a day is under a pixel and the tint only reads as hatching.
   const runs=[];
   for(const d of g.dayW<1.5?[]:row.offDays){const last=runs.at(-1);if(last&&last.to===d-1)last.to=d;else runs.push({from:d,to:d});}
   const above=sinceDayStart(CLOCK_BAND.from)/60*g.hourH,below=sinceDayStart(CLOCK_BAND.to)/60*g.hourH;
-  const off=runs.map(r=>{const x=r.from*g.dayW,w=(r.to-r.from+1)*g.dayW;return `<rect class="clock-offday" x="${x}" y="0" width="${w}" height="${above}"/><rect class="clock-offday" x="${x}" y="${below}" width="${w}" height="${height-below}"/>`;}).join('');
-  const band=`<rect class="clock-band" x="0" y="${above}" width="${width}" height="${below-above}"/>`;
+  const off=runs.map(r=>`<rect class="clock-offday" x="${r.from*g.dayW}" y="0" width="${(r.to-r.from+1)*g.dayW}" height="${height}"/>`).join('');
+  // 09:00 and 17:00 are two lines, not a fill: the usual-day ribbon is the
+  // only filled area, so grey means one thing.
+  const band=`<g class="clock-band">${[above,below].map(y=>`<line x1="0" x2="${width}" y1="${y}" y2="${y}"/>`).join('')}</g>`;
   const grid=hourMarks(g.hourH).grid.map(h=>`<line class="clock-grid${h===0?' is-midnight':''}" x1="0" x2="${width}" y1="${offsetHours(h)*g.hourH}" y2="${offsetHours(h)*g.hourH}"/>`).join('');
   // Marks stay legible when Fit packs many days into a pixel: they overlap and
   // darken instead of shrinking away.
@@ -260,16 +281,17 @@ function actogram(row, model, colour, g, sizes) {
   const dots=marks.map(({p,step})=>`<circle cx="${(p.day*g.dayW+g.dayW/2).toFixed(2)}" cy="${(p.y/60*g.hourH).toFixed(1)}" r="${r}"${step===null?' class="is-empty"':` fill="${SIZE_TONES[step]}"`}/>`).join('');
   const usual=usualDay(row.usual,g,colour);
   // A faint stroke per day from its first to its last commit: the real boundaries, under the marks.
-  const spans=`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(g.hourH>=6?2:1.4,Math.max(.6,g.dayW*.45)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=xAt(s.day,g);return `<line x1="${x}" x2="${x}" y1="${yAt(s.first,g)}" y2="${yAt(s.last,g)}"/>`;}).join('')}</g>`;
-  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${band}${usual.under}${grid}${spans}<g class="clock-dots">${dots}</g>${usual.over}</svg>`;
+  // Thin, and left out where a day is under 1.5px: there they only add grey.
+  const spans=g.dayW<1.5?'':`<g class="clock-spans" stroke="${colour}" stroke-width="${Math.min(1,Math.max(.6,g.dayW*.35)).toFixed(2)}">${daySpans(row.points).map(s=>{const x=xAt(s.day,g);return `<line x1="${x}" x2="${x}" y1="${yAt(s.first,g)}" y2="${yAt(s.last,g)}"/>`;}).join('')}</g>`;
+  return `<svg class="clock-actogram" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${row.name}: ${row.timed} timed commits from ${model.from} to ${model.to}, ${pct(row.inBandShare)} between 09:00 and 17:00">${off}${usual.under}${grid}${band}${spans}<g class="clock-dots">${dots}</g>${usual.over}</svg>`;
 }
 
 function punchCard(row, colour) {
   const max=Math.max(1,...row.punch.flat());
   const w=24*CELL_W,h=7*CELL_H;
-  const band=`<rect class="clock-band" x="${sinceDayStart(CLOCK_BAND.from)/60*CELL_W}" y="0" width="${(CLOCK_BAND.to-CLOCK_BAND.from)/60*CELL_W}" height="${h}"/>`;
+  const band=`<g class="clock-band">${[CLOCK_BAND.from,CLOCK_BAND.to].map(m=>sinceDayStart(m)/60*CELL_W).map(x=>`<line x1="${x}" x2="${x}" y1="0" y2="${h}"/>`).join('')}</g>`;
   const dots=row.punch.flatMap((hours,day)=>hours.map((n,hour)=>n?`<circle cx="${hour*CELL_W+CELL_W/2}" cy="${day*CELL_H+CELL_H/2}" r="${(.7+2.8*Math.sqrt(n/max)).toFixed(2)}"><title>${WEEKDAYS[day]}${hour+4>=24?' (night after)':''} ${hh((hour+4)%24)}:00–${hh((hour+5)%24)}:00 · ${n} commit${n===1?'':'s'}</title></circle>`:'')).join('');
-  const grid=[12,18,0].map(hr=>`<line class="clock-grid${hr===0?' is-midnight':''}" x1="${offsetHours(hr)*CELL_W}" x2="${offsetHours(hr)*CELL_W}" y1="0" y2="${h}"/>`).join('');
+  const grid=[13,0].map(hr=>`<line class="clock-grid${hr===0?' is-midnight':''}" x1="${offsetHours(hr)*CELL_W}" x2="${offsetHours(hr)*CELL_W}" y1="0" y2="${h}"/>`).join('');
   const days=WEEKDAYS.map((d,i)=>`<text x="-4" y="${i*CELL_H+CELL_H/2+3}" text-anchor="end">${d.slice(0,2)}</text>`).join('');
   return `<svg class="clock-punch" width="${w+LABEL_W}" height="${h}" viewBox="${-LABEL_W} 0 ${w+LABEL_W} ${h}" role="img" aria-label="${row.name}'s typical week: commits by weekday and hour">${band}${grid}${days}<g fill="${colour}">${dots}</g></svg>`;
 }
@@ -289,7 +311,7 @@ export function renderClockPulse(model, {colourOf=()=>'#1d5f86', esc=String, day
   const ticks=monthTicks(model,g.dayW),width=model.days*g.dayW;
   const axis=`<svg class="clock-axis" width="${width}" height="16" viewBox="0 0 ${width} 16" aria-hidden="true">${ticks.map(t=>`<line x1="${t.x}" x2="${t.x}" y1="${t.year?2:t.label?9:12}" y2="16"/>${t.label?`<text x="${t.x+2}" y="10">${esc(t.label)}</text>`:''}`).join('')}</svg>`;
   const hours=`<div class="clock-hours" style="height:${24*g.hourH}px" aria-hidden="true">${hourMarks(g.hourH).labels.map(h=>`<span style="top:${offsetHours(h)*g.hourH}px">${hh(h)}</span>`).join('')}</div>`;
-  const punchAxis=`<svg class="clock-punch-axis" width="${24*CELL_W+LABEL_W}" height="16" viewBox="${-LABEL_W} 0 ${24*CELL_W+LABEL_W} 16" aria-hidden="true">${[...[4,12,18,0].map(h=>[offsetHours(h),h]),[24,4]].map(([x,h])=>`<text x="${x*CELL_W}" y="12" text-anchor="middle">${hh(h)}</text>`).join('')}</svg>`;
+  const punchAxis=`<svg class="clock-punch-axis" width="${24*CELL_W+LABEL_W}" height="16" viewBox="${-LABEL_W} 0 ${24*CELL_W+LABEL_W} 16" aria-hidden="true">${[...[4,9,17,0].map(h=>[offsetHours(h),h]),[24,4]].map(([x,h])=>`<text x="${x*CELL_W}" y="12" text-anchor="middle">${hh(h)}</text>`).join('')}</svg>`;
   const toggle=`<div class="segmented clock-fit" role="group" aria-label="Date axis">${[['fit','Fit'],['scroll','Scroll'],['zoom','Zoom']].map(([k,label])=>`<button type="button" class="segment ${k===key?'active':''}" data-action="clock-scale" data-clock-scale="${k}" aria-pressed="${k===key}">${label}</button>`).join('')}</div>`;
   const sizes=commitSizeScale(model);
   const rows=model.rows.map(row=>{
@@ -366,5 +388,5 @@ function sizeKey(scale) {
 }
 
 export function clockLegend(model) {
-  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
+  return `<div class="clock-key"><span><i class="clock-key-band"></i>09:00–17:00 reference</span><span><i class="clock-key-off"></i>Day off in their schedule</span>${sizeKey(model?commitSizeScale(model):null)}<span><i class="clock-key-span"></i>One day, first to last commit (Scroll and Zoom)</span><span><i class="clock-key-usual-inner"></i>Usual commit day: median first to last commit, 4 weeks</span><span><i class="clock-key-usual-outer"></i>Longer days: earlier quarter of first commits to later quarter of last</span><span>Days run 04:00–04:00, so late nights stay with their evening</span><span class="clock-key-note">Author's own clock, not hours worked</span></div><p class="clock-help">Point at a commit to read it beside the name; point at a day's empty hours for the day. Click to open the day; then ↑ ↓ step through its commits and ← → through days.</p>`;
 }
